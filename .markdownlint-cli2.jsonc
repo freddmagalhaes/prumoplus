@@ -1,0 +1,17 @@
+{
+  "config": {
+    "default": true,
+    // Tabelas e parágrafos longos são comuns na especificação.
+    "MD013": false,
+    // Títulos repetidos aparecem em seções paralelas (ex.: "Decisões").
+    "MD024": { "siblings_only": true },
+    // Texto em negrito usado como rótulo de bloco.
+    "MD036": false,
+    // Listas numeradas por bloco, continuando a numeração entre seções.
+    "MD029": false,
+    // Alinhamento de tabelas não é verificado.
+    "MD060": false
+  },
+  "globs": ["**/*.md"],
+  "ignores": ["node_modules/**"]
+}
