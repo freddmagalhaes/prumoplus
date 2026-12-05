@@ -64,7 +64,7 @@ Dado de saúde, foto corporal e biometria são dados sensíveis (LGPD, arts. 5º
 
 - **Academia (cliente):** controladora dos dados dos seus alunos.
 - **PrumoPlus:** operadora, conforme contrato.
-- **Encarregado (DPO):** Frederico Gustavo Magalhães, privacidade@prumoplus.com.br.
+- **Encarregado (DPO):** Frederico Gustavo Magalhães, <privacidade@prumoplus.com.br>.
 
 ### Consentimentos por finalidade
 
