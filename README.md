@@ -6,7 +6,7 @@ Domínio: [prumoplus.com.br](https://prumoplus.com.br)
 
 ## Estado do projeto
 
-Fase 0: especificação restante (entregáveis 3 a 6) e fundação técnica, em paralelo. Nenhum código de aplicação ainda. Piloto estimado para maio de 2027 (ver o plano).
+Fase 0: especificação restante (entregáveis 3 a 6) e fundação técnica, em paralelo. Monorepo e app vazio prontos; nenhum módulo do MVP ainda. Como rodar: [CONTRIBUTING.md](CONTRIBUTING.md). Piloto estimado para maio de 2027 (ver o plano).
 
 | Nº | Entregável | Situação |
 | --- | --- | --- |

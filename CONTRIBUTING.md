@@ -10,12 +10,31 @@
 
 Nunca envie commits direto para `main`.
 
-## O que o CI verifica hoje
+## O que o CI verifica
 
-- Lint de todos os arquivos Markdown (`markdownlint-cli2`).
-- Links internos entre documentos do repositório.
+- **Documentação:** lint de todos os arquivos Markdown e links internos entre documentos.
+- **App e pacotes:** tipos (TypeScript), lint, testes (incluindo os de cada cálculo) e build da versão web.
 
-Quando o código começar, o CI passa a rodar também tipos, lint de código e testes automatizados de cada cálculo.
+## Rodar localmente
+
+Requer Node 22 e pnpm (via `corepack enable`).
+
+```bash
+pnpm install
+pnpm typecheck   # tipos
+pnpm lint        # lint do app
+pnpm test        # testes dos pacotes
+pnpm build       # exporta a versão web do app
+pnpm lint:docs   # lint dos documentos
+pnpm --filter @prumoplus/mobile start   # abre o app em modo de desenvolvimento
+```
+
+## Estrutura
+
+- `apps/mobile`: app Expo (iOS, Android e web), com Expo Router.
+- `packages/calc`: cálculos e protocolos. Só recebe código de protocolos aprovados no catálogo.
+- `packages/types`: tipos compartilhados.
+- `docs/especificacao`: entregáveis aprovados.
 
 ## Dados
 
