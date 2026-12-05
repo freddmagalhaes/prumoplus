@@ -6,7 +6,7 @@ Domínio: [prumoplus.com.br](https://prumoplus.com.br)
 
 ## Estado do projeto
 
-Fase de especificação. Nenhum código de aplicação ainda.
+Fase 0: especificação restante (entregáveis 3 a 6) e fundação técnica, em paralelo. Nenhum código de aplicação ainda. Piloto estimado para maio de 2027 (ver o plano).
 
 | Nº | Entregável | Situação |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Fase de especificação. Nenhum código de aplicação ainda.
 | 4 | Modelo de dados e arquitetura | A fazer |
 | 5 | Mapa de telas e fluxos | A fazer |
 | 6 | Plano de segurança e LGPD | A fazer |
-| 7 | Plano de entregas em fases | A fazer |
+| 7 | [Plano de desenvolvimento](docs/especificacao/07-plano-de-desenvolvimento.md) | Aprovado em 05/12/2026 |
 | 8 | Código, módulo por módulo | Só após aprovação dos entregáveis 3 a 7 |
 
 ## Regras do projeto
