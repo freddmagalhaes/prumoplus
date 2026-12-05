@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mapa de telas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2410C}a:hover{color:#9A3412}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 48px 56px; font-family: Inter, system-ui, sans-serif; background: #ffffff; color: #1f2937; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 36px; font-weight: 700; color: #1E1B4B">Mapa de telas do MVP</h1>
+<p style="margin: 0; font-size: 16px; color: #4b5563; max-width: 1000px">Cada perfil vê um conjunto próprio de telas. A avaliação é feita no tablet, offline; o aluno usa o celular ou o navegador. Abaixo, os wireframes dos fluxos principais.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; flex-grow: 1">
+<div style="border: 1px solid #d1d5db; border-top: 6px solid #C2410C; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; color: #1E1B4B">Profissional</h2>
+<p style="margin: 0; font-size: 13px; color: #4b5563">Celular, tablet e navegador</p>
+<ol style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.7">
+<li>Entrar (e-mail, Google ou Apple + TOTP)</li>
+<li>Painel: avaliações do dia, reavaliações vencidas, fichas a vencer, pedidos de troca</li>
+<li>Alunos: lista, busca, cadastro</li>
+<li>Ficha do aluno: dados, anamnese, histórico, evolução</li>
+<li>Nova avaliação: escolher modelo e testes</li>
+<li>Avaliação em andamento (tablet, offline)</li>
+<li>Laudo: revisar, parecer, publicar</li>
+<li>Ficha de treino: montar, publicar, trocar</li>
+<li>Agenda: disponibilidade e horários</li>
+<li>Meus aparelhos e sincronização</li>
+</ol>
+</div>
+<div style="border: 1px solid #d1d5db; border-top: 6px solid #4338CA; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; color: #1E1B4B">Avaliação em andamento</h2>
+<p style="margin: 0; font-size: 13px; color: #4b5563">Ordem sugerida, reordenável</p>
+<ol style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.7">
+<li>Consentimentos e termo de responsabilidade</li>
+<li>Anamnese (revisar o que o aluno enviou)</li>
+<li>PAR-Q+ e triagem ACSM</li>
+<li>Sinais vitais: 3 medidas de PA, FC de repouso</li>
+<li>Antropometria: massa, estatura, circunferências</li>
+<li>Dobras cutâneas: M1, M2, M3 se pedida</li>
+<li>Teste cardiorrespiratório: caminhada de 6 min</li>
+<li>Resumo da sessão e alertas</li>
+</ol>
+<p style="margin: 0; font-size: 13px; color: #4b5563">Antes de cada teste: contraindicações, critérios de interrupção e confirmação de aptidão.</p>
+</div>
+<div style="border: 1px solid #d1d5db; border-top: 6px solid #EAB308; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; color: #1E1B4B">Aluno e responsável</h2>
+<p style="margin: 0; font-size: 13px; color: #4b5563">Celular e navegador</p>
+<ol style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.7">
+<li>Entrar (Google, Facebook, Apple ou link por e-mail)</li>
+<li>Início: próxima avaliação, ficha do dia, avisos</li>
+<li>Questionários antes da avaliação (anamnese, PAR-Q+)</li>
+<li>Consentimentos: conceder e revogar</li>
+<li>Avaliações: laudo simplificado, PDF, evolução</li>
+<li>Compartilhar laudo (link temporário)</li>
+<li>Ficha de treino: sessão do dia, registro, pedir troca</li>
+<li>Agenda: marcar, remarcar, cancelar</li>
+<li>Meus dados e direitos (LGPD)</li>
+</ol>
+</div>
+<div style="border: 1px solid #d1d5db; border-top: 6px solid #0F766E; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; color: #1E1B4B">Administrador</h2>
+<p style="margin: 0; font-size: 13px; color: #4b5563">Navegador</p>
+<ol style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.7">
+<li>Entrar (+ TOTP)</li>
+<li>Academia: marca do laudo, unidades, encarregado</li>
+<li>Profissionais: convidar, vincular a unidades</li>
+<li>Modelos de avaliação</li>
+<li>Política de agenda</li>
+<li>Relatórios agregados e anonimizados</li>
+<li>Pedidos do portal de direitos</li>
+<li>Auditoria da academia</li>
+<li>Acesso excepcional a dados clínicos (24 h)</li>
+</ol>
+<p style="margin: 0; font-size: 13px; color: #4b5563">Profissional de saúde convidado: só a tela do laudo, por link temporário.</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

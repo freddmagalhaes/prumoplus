@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Aluno · Meus dados e consentimentos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2410C}a:hover{color:#9A3412}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; background: #f9fafb; color: #1f2937; display: flex; flex-direction: column">
+<header style="padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 4px; background: #ffffff; border-bottom: 1px solid #e5e7eb">
+<h1 style="margin: 0; font-size: 22px; font-weight: 700; color: #1E1B4B">Meus dados</h1>
+<span style="font-size: 13px; color: #4b5563">Você decide para que seus dados são usados.</span>
+</header>
+<div style="padding: 14px 20px; display: flex; flex-direction: column; gap: 12px; flex-grow: 1">
+<h2 style="margin: 0; font-size: 15px; color: #1E1B4B">Consentimentos</h2>
+<ul style="list-style: none; margin: 0; padding: 0; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px">
+<li style="padding: 12px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; gap: 8px"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Avaliação física</span><span style="font-size: 12px; color: #4b5563">Obrigatório · aceito em [data], versão [v]</span></div><span style="font-size: 12px; color: #166534; font-weight: 600">Ativo</span></li>
+<li style="padding: 12px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; gap: 8px"><label for="c-fotos" style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Fotos posturais</span><span style="font-size: 12px; color: #4b5563">Opcional</span></label><input id="c-fotos" type="checkbox" checked style="width: 24px; height: 24px; accent-color: #C2410C"></li>
+<li style="padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px"><label for="c-estat" style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Estatísticas anonimizadas</span><span style="font-size: 12px; color: #4b5563">Opcional</span></label><input id="c-estat" type="checkbox" style="width: 24px; height: 24px; accent-color: #C2410C"></li>
+</ul>
+<h2 style="margin: 4px 0 0; font-size: 15px; color: #1E1B4B">Laudos compartilhados</h2>
+<div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">[Profissional de saúde]</span><span style="font-size: 12px; color: #4b5563">Expira em [data] · aberto [n] vezes</span></div>
+<button type="button" style="min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #991b1b; background: #ffffff; color: #991b1b; font: 600 13px Inter, sans-serif">Revogar</button>
+</div>
+<h2 style="margin: 4px 0 0; font-size: 15px; color: #1E1B4B">Seus direitos (LGPD)</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button type="button" style="min-height: 48px; border-radius: 10px; border: 1px solid #d1d5db; background: #ffffff; font: 14px Inter, sans-serif; color: #374151">Ver meus dados</button>
+<button type="button" style="min-height: 48px; border-radius: 10px; border: 1px solid #d1d5db; background: #ffffff; font: 14px Inter, sans-serif; color: #374151">Pedir correção</button>
+<button type="button" style="min-height: 48px; border-radius: 10px; border: 1px solid #d1d5db; background: #ffffff; font: 14px Inter, sans-serif; color: #374151">Exportar (CSV e PDF)</button>
+<button type="button" style="min-height: 48px; border-radius: 10px; border: 1px solid #d1d5db; background: #ffffff; font: 14px Inter, sans-serif; color: #374151">Pedir eliminação</button>
+</div>
+<p style="margin: 0; font-size: 12px; color: #4b5563">Encarregado de dados: Frederico Gustavo Magalhães · <a href="mailto:privacidade@prumoplus.com.br">privacidade@prumoplus.com.br</a></p>
+</div>
+<nav aria-label="Navegação do aluno" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #ffffff; border-top: 1px solid #e5e7eb; padding: 8px 0 20px">
+<a href="Aluno-Inicio.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #4b5563; text-decoration: none">Início</a>
+<a href="Aluno-Laudo.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #4b5563; text-decoration: none">Avaliações</a>
+<a href="Aluno-Ficha.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #4b5563; text-decoration: none">Ficha</a>
+<a href="Aluno-Agenda.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #4b5563; text-decoration: none">Agenda</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

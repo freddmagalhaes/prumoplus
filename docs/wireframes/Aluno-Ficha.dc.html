@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Aluno · Ficha de treino</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2410C}a:hover{color:#9A3412}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; background: #f9fafb; color: #1f2937; display: flex; flex-direction: column">
+<header style="padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 10px; background: #ffffff; border-bottom: 1px solid #e5e7eb">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h1 style="margin: 0; font-size: 22px; font-weight: 700; color: #1E1B4B">Ficha [nome]</h1>
+<span style="font-size: 12px; color: #854D0E; font-weight: 600">Vence em [n] dias</span>
+</div>
+<div role="tablist" aria-label="Sessões" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<button type="button" role="tab" aria-selected="false" style="min-height: 44px; border-radius: 10px; border: 1px solid #d1d5db; background: #ffffff; color: #374151; font: 15px Inter, sans-serif">A</button>
+<button type="button" role="tab" aria-selected="true" style="min-height: 44px; border-radius: 10px; border: 1px solid #C2410C; background: #FFF1E6; color: #9A3412; font: 600 15px Inter, sans-serif">B</button>
+<button type="button" role="tab" aria-selected="false" style="min-height: 44px; border-radius: 10px; border: 1px solid #d1d5db; background: #ffffff; color: #374151; font: 15px Inter, sans-serif">C</button>
+</div>
+</header>
+<ul style="list-style: none; margin: 0; padding: 14px 20px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1">
+<li style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 12px; display: flex; gap: 12px">
+<div role="img" aria-label="GIF de execução" style="width: 72px; height: 72px; flex-shrink: 0; border-radius: 10px; background: #e5e7eb; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #4b5563">GIF</div>
+<div style="display: flex; flex-direction: column; gap: 4px; flex-grow: 1">
+<strong style="font-size: 15px">[Exercício 1]</strong>
+<span style="font-size: 13px; color: #4b5563">[séries] × [repetições] · [carga] · intervalo [s]</span>
+<span style="font-size: 13px; color: #4b5563">PSE alvo [x] · cadência [x]</span>
+</div>
+</li>
+<li style="background: #ffffff; border: 2px solid #C2410C; border-radius: 14px; padding: 11px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 12px">
+<div role="img" aria-label="GIF de execução" style="width: 72px; height: 72px; flex-shrink: 0; border-radius: 10px; background: #e5e7eb; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #4b5563">GIF</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<strong style="font-size: 15px">[Exercício 2]</strong>
+<span style="font-size: 13px; color: #4b5563">[séries] × [repetições] · [% de 1RM] · intervalo [s]</span>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4b5563">Carga (kg)<input inputmode="decimal" style="min-height: 44px; border: 1px solid #9ca3af; border-radius: 8px; padding: 0 8px; font: 600 16px Inter, sans-serif"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4b5563">Repetições<input inputmode="numeric" style="min-height: 44px; border: 1px solid #9ca3af; border-radius: 8px; padding: 0 8px; font: 600 16px Inter, sans-serif"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4b5563">PSE<input inputmode="numeric" style="min-height: 44px; border: 1px solid #9ca3af; border-radius: 8px; padding: 0 8px; font: 600 16px Inter, sans-serif"></label>
+</div>
+</li>
+<li style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px">
+<strong style="font-size: 15px">Aeróbio</strong>
+<span style="font-size: 13px; color: #4b5563">[modalidade] · [duração] · FC na zona [x] ([faixa] bpm)</span>
+</li>
+</ul>
+<div style="padding: 0 20px 12px; display: flex; flex-direction: column; gap: 8px">
+<button type="button" style="min-height: 48px; border-radius: 10px; border: none; background: #C2410C; color: #ffffff; font: 600 15px Inter, sans-serif">Concluir treino de hoje</button>
+<button type="button" style="min-height: 44px; border-radius: 10px; border: 1px solid #d1d5db; background: #ffffff; color: #374151; font: 14px Inter, sans-serif">Pedir troca de ficha</button>
+</div>
+<nav aria-label="Navegação do aluno" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #ffffff; border-top: 1px solid #e5e7eb; padding: 8px 0 20px">
+<a href="Aluno-Inicio.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #4b5563; text-decoration: none">Início</a>
+<a href="Aluno-Laudo.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #4b5563; text-decoration: none">Avaliações</a>
+<a href="Aluno-Ficha.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #C2410C; font-weight: 600; text-decoration: none">Ficha</a>
+<a href="Aluno-Agenda.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #4b5563; text-decoration: none">Agenda</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
