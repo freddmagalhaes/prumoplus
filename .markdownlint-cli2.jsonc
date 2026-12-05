@@ -13,5 +13,5 @@
     "MD060": false
   },
   "globs": ["**/*.md"],
-  "ignores": ["node_modules/**"]
+  "ignores": ["apps/mobile/AGENTS.md", "**/node_modules/**", "**/dist/**", "**/.expo/**"]
 }

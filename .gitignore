@@ -2,3 +2,10 @@ node_modules/
 .env
 .env.*
 .DS_Store
+dist/
+.expo/
+.turbo/
+*.tsbuildinfo
+apps/mobile/ios/
+apps/mobile/android/
+expo-env.d.ts
