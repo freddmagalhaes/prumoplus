@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Profissional · Laudo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2410C}a:hover{color:#9A3412}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #e5e7eb}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; padding: 28px 36px; font-family: Inter, system-ui, sans-serif; background: #ffffff; color: #1f2937; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #4b5563">[Nome do aluno] · Avaliação de [data] · [Profissional], CREF [número/região]</span>
+<h1 style="margin: 0; font-size: 26px; font-weight: 700; color: #1E1B4B">Laudo · rascunho</h1>
+</div>
+<div role="group" aria-label="Versão do laudo" style="display: flex; border: 1px solid #d1d5db; border-radius: 10px; overflow: hidden">
+<button type="button" aria-pressed="true" style="min-height: 44px; padding: 0 16px; border: none; background: #FFF1E6; color: #9A3412; font: 600 14px Inter, sans-serif">Técnica</button>
+<button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 16px; border: none; border-left: 1px solid #d1d5db; background: #ffffff; color: #374151; font: 14px Inter, sans-serif">Simplificada (aluno)</button>
+</div>
+</div>
+<div style="display: flex; gap: 20px; flex-grow: 1; min-height: 0">
+<section style="flex: 3 1 0; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px">Resumo da avaliação</h2>
+<table style="border-collapse: collapse; font-size: 14px; width: 100%">
+<thead><tr style="color: #4b5563; font-size: 12px"><th>Variável</th><th>Valor</th><th>Classificação</th><th>Referência</th></tr></thead>
+<tbody>
+<tr><td>IMC</td><td>24,9 kg/m²</td><td>Normal</td><td>OMS, 2000</td></tr>
+<tr><td>Pressão arterial</td><td>119,5 / 79,5 mmHg</td><td>Normal</td><td>SBC, 2025</td></tr>
+<tr><td>Gordura corporal</td><td>[valor] %</td><td>[classificação]</td><td>Jackson &amp; Pollock, 1978; Siri, 1956</td></tr>
+<tr><td>Caminhada de 6 min</td><td>[distância] m</td><td>[% do previsto]</td><td>Britto et al., 2013</td></tr>
+</tbody>
+</table>
+<div style="border: 1px solid #fca5a5; background: #fef2f2; border-radius: 12px; padding: 12px 14px; font-size: 14px; color: #7f1d1d">Alerta de segurança: PAR-Q+ com resposta SIM. Recomendação de buscar orientação antes de exercício vigoroso registrada no laudo.</div>
+<div style="border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 14px; font-size: 14px; color: #374151">Recomendações para a prescrição: zonas de FC, cargas de referência, prioridades de mobilidade, restrições e encaminhamentos.</div>
+</section>
+<section style="flex: 2 1 0; display: flex; flex-direction: column; gap: 10px">
+<label for="parecer" style="font-size: 16px; font-weight: 600">Parecer técnico</label>
+<button type="button" style="align-self: flex-start; min-height: 40px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #ffffff; color: #374151; font: 13px Inter, sans-serif">Inserir modelo de texto</button>
+<textarea id="parecer" placeholder="Escreva o parecer. Sem linguagem de diagnóstico médico." style="flex-grow: 1; min-height: 220px; border: 1px solid #9ca3af; border-radius: 10px; padding: 12px; font: 15px Inter, sans-serif; resize: none"></textarea>
+<span style="font-size: 13px; color: #4b5563">Metas e data da próxima reavaliação: [definir]</span>
+</section>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e5e7eb; padding-top: 16px">
+<span style="font-size: 13px; color: #4b5563">Publicar exige internet: o servidor gera o PDF assinado e o código de verificação. Depois de publicado, o aluno recebe o aviso.</span>
+<div style="display: flex; gap: 12px">
+<a href="Aval-Medidas.dc.html" style="min-height: 52px; display: flex; align-items: center; padding: 0 20px; border: 1px solid #d1d5db; border-radius: 10px; color: #374151; text-decoration: none; font: 600 16px Inter, sans-serif">Voltar à avaliação</a>
+<a href="Aluno-Inicio.dc.html" style="min-height: 52px; display: flex; align-items: center; padding: 0 24px; border-radius: 10px; background: #C2410C; color: #ffffff; text-decoration: none; font: 600 16px Inter, sans-serif">Revisar e publicar</a>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

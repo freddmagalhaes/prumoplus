@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Aluno · Início</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2410C}a:hover{color:#9A3412}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; background: #f9fafb; color: #1f2937; display: flex; flex-direction: column">
+<header style="padding: 24px 20px 12px; display: flex; flex-direction: column; gap: 4px; background: #ffffff; border-bottom: 1px solid #e5e7eb">
+<span style="font-size: 13px; color: #4b5563">[Nome da academia]</span>
+<h1 style="margin: 0; font-size: 24px; font-weight: 700; color: #1E1B4B">Olá, [nome]</h1>
+</header>
+<div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; flex-grow: 1">
+<section style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #4b5563; font-weight: 600">PRÓXIMA AVALIAÇÃO</span>
+<strong style="font-size: 17px">[dia], [hora] · [profissional]</strong>
+<span style="font-size: 14px; color: #374151">Preparo: roupa leve; não treinar forte nas 24 h antes; evitar cafeína antes do teste de caminhada.</span>
+<a href="Aluno-Inicio.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #C2410C; color: #ffffff; text-decoration: none; font: 600 15px Inter, sans-serif">Responder questionário (pendente)</a>
+</section>
+<section style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #4b5563; font-weight: 600">LAUDO DISPONÍVEL</span>
+<strong style="font-size: 17px">Avaliação de [data]</strong>
+<span style="font-size: 14px; color: #374151">Veja seus resultados explicados, sua evolução e suas metas.</span>
+<div style="display: flex; gap: 8px">
+<a href="Aluno-Laudo.dc.html" style="flex-grow: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid #C2410C; border-radius: 10px; color: #C2410C; text-decoration: none; font: 600 14px Inter, sans-serif">Ver laudo</a>
+<a href="Aluno-Inicio.dc.html" style="flex-grow: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid #d1d5db; border-radius: 10px; color: #374151; text-decoration: none; font: 14px Inter, sans-serif">Compartilhar</a>
+</div>
+</section>
+<section style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #4b5563; font-weight: 600">TREINO DE HOJE</span>
+<strong style="font-size: 17px">Ficha [nome] · Sessão B</strong>
+<span style="font-size: 14px; color: #374151">[n] exercícios · aeróbio na zona [x]</span>
+<a href="Aluno-Ficha.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid #C2410C; border-radius: 10px; color: #C2410C; text-decoration: none; font: 600 14px Inter, sans-serif">Abrir ficha</a>
+</section>
+</div>
+<nav aria-label="Navegação do aluno" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #ffffff; border-top: 1px solid #e5e7eb; padding: 8px 0 20px">
+<a href="Aluno-Inicio.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #C2410C; font-weight: 600; text-decoration: none">Início</a>
+<a href="Aluno-Laudo.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #4b5563; text-decoration: none">Avaliações</a>
+<a href="Aluno-Ficha.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #4b5563; text-decoration: none">Ficha</a>
+<a href="Aluno-Agenda.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #4b5563; text-decoration: none">Agenda</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -14,7 +14,7 @@ Fase 0: especificação restante (entregáveis 3 a 6) e fundação técnica, em 
 | 2 | [Requisitos do MVP](docs/especificacao/02-requisitos-mvp.md) | Aprovado em 05/12/2026 |
 | 3 | Catálogo de protocolos | A fazer |
 | 4 | [Modelo de dados e arquitetura](docs/especificacao/04-modelo-de-dados-e-arquitetura.md) | Aprovado em 05/12/2026 |
-| 5 | Mapa de telas e fluxos | A fazer |
+| 5 | [Mapa de telas e fluxos](docs/especificacao/05-mapa-de-telas-e-fluxos.md) | Em revisão |
 | 6 | [Plano de segurança e LGPD](docs/especificacao/06-seguranca-e-lgpd.md) | Aprovado em 05/12/2026 |
 | 7 | [Plano de desenvolvimento](docs/especificacao/07-plano-de-desenvolvimento.md) | Aprovado em 05/12/2026 |
 | 8 | Código, módulo por módulo | Só após aprovação dos entregáveis 3 a 7 |
