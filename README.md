@@ -6,14 +6,14 @@ Domínio: [prumoplus.com.br](https://prumoplus.com.br)
 
 ## Estado do projeto
 
-Fase 0: especificação restante (entregáveis 3 a 6) e fundação técnica, em paralelo. Monorepo e app vazio prontos; nenhum módulo do MVP ainda. Como rodar: [CONTRIBUTING.md](CONTRIBUTING.md). Piloto estimado para maio de 2027 (ver o plano).
+Fase 0: especificação restante (entregáveis 3 a 6) e fundação técnica, em paralelo. Monorepo e app vazio prontos; pacote de cálculos com IMC, pressão arterial e medidas repetidas. Como rodar: [CONTRIBUTING.md](CONTRIBUTING.md). Piloto estimado para maio de 2027 (ver o plano).
 
 | Nº | Entregável | Situação |
 | --- | --- | --- |
 | 1 | [Perguntas e suposições](docs/especificacao/01-perguntas-e-suposicoes.md) | Aprovado em 05/12/2026 |
 | 2 | [Requisitos do MVP](docs/especificacao/02-requisitos-mvp.md) | Aprovado em 05/12/2026 |
 | 3 | Catálogo de protocolos | A fazer |
-| 4 | Modelo de dados e arquitetura | A fazer |
+| 4 | [Modelo de dados e arquitetura](docs/especificacao/04-modelo-de-dados-e-arquitetura.md) | Aprovado em 05/12/2026 |
 | 5 | Mapa de telas e fluxos | A fazer |
 | 6 | Plano de segurança e LGPD | A fazer |
 | 7 | [Plano de desenvolvimento](docs/especificacao/07-plano-de-desenvolvimento.md) | Aprovado em 05/12/2026 |
