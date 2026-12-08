@@ -35,7 +35,7 @@ Para o app falar com o Supabase de desenvolvimento, copie `apps/mobile/.env.exam
 
 ## Banco no Supabase
 
-As migrações chegam ao projeto Supabase de desenvolvimento (`pgldfznksshsdhccqzfn`, São Paulo) pela ação **Aplicar migrações no Supabase**, que roda depois de cada merge na `main` que mude `supabase/migrations/` e pode ser disparada à mão na aba Actions. Ela usa dois segredos do ambiente `desenvolvimento` do GitHub:
+As migrações chegam ao projeto Supabase de desenvolvimento (`pgldfznksshsdhccqzfn`, São Paulo) pela ação **Aplicar migrações no Supabase**, que roda depois de cada merge na `main` que mude `supabase/migrations/` e pode ser disparada à mão na aba Actions. Ela usa dois segredos do repositório (Settings → Secrets and variables → Actions):
 
 - `SUPABASE_ACCESS_TOKEN`: token pessoal criado em supabase.com, em Account → Access Tokens.
 - `SUPABASE_DB_PASSWORD`: a senha do banco definida ao criar o projeto.
