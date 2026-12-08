@@ -42,12 +42,23 @@ As migrações chegam ao projeto Supabase de desenvolvimento (`kjuckfjlslbnlhvrn
 
 Nenhum dos dois vai para o código nem para o chat.
 
+## Testar o login
+
+1. No Supabase, em **Authentication → URL Configuration**, use `http://localhost:8081` como Site URL e inclua em Redirect URLs `http://localhost:8081/**` e `prumoplus://**`.
+2. Em **Authentication → Users → Add user**, crie uma conta da equipe (com senha, marcando "Auto Confirm User") e, se quiser, uma de aluno.
+3. No **SQL Editor**, rode `supabase/dev/primeiro-acesso.sql` com os e-mails trocados. Ele cria uma academia de teste e dá os papéis.
+4. Copie `apps/mobile/.env.example` para `apps/mobile/.env` e rode `pnpm --filter @prumoplus/mobile web`.
+5. A conta da equipe entra com e-mail e senha e cadastra o TOTP no aplicativo autenticador; nos próximos logins, digita o código. A conta de aluno pede o link por e-mail e o abre no mesmo navegador.
+
+O e-mail padrão do Supabase envia poucas mensagens por hora; para produção, configure um SMTP próprio.
+
 ## Estrutura
 
 - `apps/mobile`: app Expo (iOS, Android e web), com Expo Router.
 - `packages/calc`: cálculos e protocolos. Só recebe código de protocolos aprovados no catálogo.
 - `packages/types`: tipos compartilhados.
 - `supabase/migrations`: migrações do banco, uma por lote, com RLS em todas as tabelas.
+- `supabase/dev`: scripts manuais só para o projeto de desenvolvimento.
 - `supabase/tests`: testes de banco; `00_supabase_stub.sql` imita o mínimo do Supabase para rodar num PostgreSQL comum.
 - `docs/especificacao`: entregáveis aprovados.
 
