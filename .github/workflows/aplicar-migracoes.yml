@@ -46,4 +46,4 @@ jobs:
         run: supabase migration list --remote --password "$SUPABASE_DB_PASSWORD"
 
       - name: Aplicar
-        run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD"
+        run: supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"
