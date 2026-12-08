@@ -7,7 +7,7 @@ returns void
 language plpgsql
 as $$
 begin
-  perform set_config('request.jwt.claims', json_build_object('sub', usuario)::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', usuario, 'aal', 'aal2')::text, true);
   execute 'set local role authenticated';
 end;
 $$;
@@ -48,7 +48,8 @@ insert into auth.users (id) values
   ('70000000-0000-0000-0000-000000000002'), -- profissional que atende
   ('70000000-0000-0000-0000-000000000003'), -- aluno
   ('70000000-0000-0000-0000-000000000004'); -- outro profissional
-insert into public.usuario (id, nome) select id, 'Usuário de teste' from auth.users where id::text like '7%';
+insert into public.usuario (id, nome) select id, 'Usuário de teste' from auth.users where id::text like '7%'
+  on conflict (id) do update set nome = excluded.nome;
 insert into public.organizacao (id, nome, tipo) values ('07000000-0000-0000-0000-000000000000', 'Academia J', 'academia');
 insert into public.unidade (id, organizacao_id, nome) values
   ('17000000-0000-0000-0000-000000000000', '07000000-0000-0000-0000-000000000000', 'Unidade J');
