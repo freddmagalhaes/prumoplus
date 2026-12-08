@@ -15,7 +15,11 @@ end;
 $$;
 
 create schema if not exists auth;
-create table if not exists auth.users (id uuid primary key);
+create table if not exists auth.users (
+  id uuid primary key,
+  email text,
+  raw_user_meta_data jsonb not null default '{}'::jsonb
+);
 
 -- Igual ao Supabase: o usuário vem do campo sub das claims do JWT da requisição.
 create or replace function auth.uid()

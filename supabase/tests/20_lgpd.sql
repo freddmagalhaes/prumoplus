@@ -2,7 +2,7 @@
 -- suporte da equipe PrumoPlus e contato do aluno. Dados fictícios, só para teste.
 begin;
 
-create function pg_temp.entrar(usuario uuid, aal text default 'aal1')
+create function pg_temp.entrar(usuario uuid, aal text default 'aal2')
 returns void
 language plpgsql
 as $$
@@ -31,7 +31,8 @@ insert into auth.users (id) values
   ('d0000000-0000-0000-0000-000000000001'), -- administrador da academia D
   ('e0000000-0000-0000-0000-000000000001'); -- membro da equipe PrumoPlus
 insert into public.usuario (id, nome) select id, 'Usuário de teste' from auth.users
-  where id::text like 'c%' or id::text like 'd%' or id::text like 'e%';
+  where id::text like 'c%' or id::text like 'd%' or id::text like 'e%'
+  on conflict (id) do update set nome = excluded.nome;
 
 insert into public.organizacao (id, nome, tipo) values
   ('0c000000-0000-0000-0000-000000000000', 'Academia C', 'academia'),
