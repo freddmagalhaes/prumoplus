@@ -1,6 +1,6 @@
 # Entregável 5: mapa de telas e fluxos
 
-Wireframes de baixa fidelidade, em revisão por Frederico Gustavo Magalhães (05/12/2026). Canvas interativo: [Claude Design](https://claude.ai/artifact/2YseBeMLSqoRPYZVHfBpy9). Os arquivos-fonte de cada tela estão em [`docs/wireframes/`](../wireframes/canvas.json).
+Wireframes de baixa fidelidade, aprovados por Frederico Gustavo Magalhães em 08/12/2026. Canvas interativo: [Claude Design](https://claude.ai/artifact/2YseBeMLSqoRPYZVHfBpy9). Os arquivos-fonte de cada tela estão em [`docs/wireframes/`](../wireframes/canvas.json).
 
 ## Paleta aprovada
 
