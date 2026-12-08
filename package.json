@@ -11,7 +11,8 @@
     "test": "turbo run test",
     "build": "turbo run build",
     "lint:docs": "markdownlint-cli2",
-    "check:links": "python3 .github/scripts/check_links.py"
+    "check:links": "python3 .github/scripts/check_links.py",
+    "db:test": "scripts/db/testar.sh"
   },
   "devDependencies": {
     "markdownlint-cli2": "0.24.2",

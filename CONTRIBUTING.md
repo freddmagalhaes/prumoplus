@@ -14,6 +14,7 @@ Nunca envie commits direto para `main`.
 
 - **Documentação:** lint de todos os arquivos Markdown e links internos entre documentos.
 - **App e pacotes:** tipos (TypeScript), lint, testes (incluindo os de cada cálculo) e build da versão web.
+- **Banco de dados:** aplica as migrações num PostgreSQL 17 limpo e roda os testes de isolamento (RLS) de `supabase/tests`.
 
 ## Rodar localmente
 
@@ -27,13 +28,18 @@ pnpm test        # testes dos pacotes
 pnpm build       # exporta a versão web do app
 pnpm lint:docs   # lint dos documentos
 pnpm --filter @prumoplus/mobile start   # abre o app em modo de desenvolvimento
+pnpm db:test     # migrações e testes de RLS (precisa de um PostgreSQL local; ver DATABASE_URL no script)
 ```
+
+Para o app falar com o Supabase de desenvolvimento, copie `apps/mobile/.env.example` para `apps/mobile/.env`. Esses valores são públicos; a chave secreta (`sb_secret_...`) nunca vai para o app nem para o repositório.
 
 ## Estrutura
 
 - `apps/mobile`: app Expo (iOS, Android e web), com Expo Router.
 - `packages/calc`: cálculos e protocolos. Só recebe código de protocolos aprovados no catálogo.
 - `packages/types`: tipos compartilhados.
+- `supabase/migrations`: migrações do banco, uma por lote, com RLS em todas as tabelas.
+- `supabase/tests`: testes de banco; `00_supabase_stub.sql` imita o mínimo do Supabase para rodar num PostgreSQL comum.
 - `docs/especificacao`: entregáveis aprovados.
 
 ## Dados
