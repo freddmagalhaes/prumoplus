@@ -1,11 +1,43 @@
-import { DarkTheme, DefaultTheme, ThemeProvider, Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, ThemeProvider, Stack, type Href } from 'expo-router';
 import { useColorScheme } from 'react-native';
+
+import { rotaDaEtapa } from '@/auth/etapa';
+import { ProvedorDeAcesso, useAcesso } from '@/auth/ProvedorDeAcesso';
+
+// Cada grupo de telas só abre na etapa certa do acesso; fora dela, o usuário
+// é levado para a tela da etapa em que está (entrar, segundo fator ou início).
+function Rotas() {
+  const { etapa } = useAcesso();
+  // Enquanto a sessão carrega, só o início fica aberto (e mostra "Carregando").
+  const destino = rotaDaEtapa(etapa) as Href;
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={etapa === 'liberado' || etapa === 'carregando'} redirectTo={destino}>
+        <Stack.Screen name="index" />
+      </Stack.Protected>
+      <Stack.Protected guard={etapa === 'entrar'} redirectTo={destino}>
+        <Stack.Screen name="entrar" />
+      </Stack.Protected>
+      <Stack.Protected guard={etapa === 'configurar-segundo-fator'} redirectTo={destino}>
+        <Stack.Screen name="segundo-fator/configurar" />
+      </Stack.Protected>
+      <Stack.Protected guard={etapa === 'confirmar-segundo-fator'} redirectTo={destino}>
+        <Stack.Screen name="segundo-fator/codigo" />
+      </Stack.Protected>
+      {/* Retorno do link mágico: aberto em qualquer etapa. */}
+      <Stack.Screen name="auth/retorno" />
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack screenOptions={{ headerShown: false }} />
+      <ProvedorDeAcesso>
+        <Rotas />
+      </ProvedorDeAcesso>
     </ThemeProvider>
   );
 }
