@@ -33,6 +33,15 @@ pnpm db:test     # migrações e testes de RLS (precisa de um PostgreSQL local; 
 
 Para o app falar com o Supabase de desenvolvimento, copie `apps/mobile/.env.example` para `apps/mobile/.env`. Esses valores são públicos; a chave secreta (`sb_secret_...`) nunca vai para o app nem para o repositório.
 
+## Banco no Supabase
+
+As migrações chegam ao projeto Supabase de desenvolvimento (`pgldfznksshsdhccqzfn`, São Paulo) pela ação **Aplicar migrações no Supabase**, que roda depois de cada merge na `main` que mude `supabase/migrations/` e pode ser disparada à mão na aba Actions. Ela usa dois segredos do ambiente `desenvolvimento` do GitHub:
+
+- `SUPABASE_ACCESS_TOKEN`: token pessoal criado em supabase.com, em Account → Access Tokens.
+- `SUPABASE_DB_PASSWORD`: a senha do banco definida ao criar o projeto.
+
+Nenhum dos dois vai para o código nem para o chat.
+
 ## Estrutura
 
 - `apps/mobile`: app Expo (iOS, Android e web), com Expo Router.
