@@ -52,6 +52,15 @@ Nenhum dos dois vai para o código nem para o chat.
 
 O e-mail padrão do Supabase envia poucas mensagens por hora; para produção, configure um SMTP próprio.
 
+## Funções do servidor
+
+As funções ficam em `supabase/functions` e são publicadas no projeto de desenvolvimento pela ação **Publicar funções no Supabase**, quando mudam no `main`. Cada função confere o token do usuário no próprio código (`getClaims`, chaves assimétricas) e exige o segundo fator quando grava algo da equipe; por isso são publicadas com `--no-verify-jwt`. A chave secreta do Supabase só é usada dentro da função, para o que o banco não permite ao usuário (criar conta e enviar convite).
+
+- `convidar-membro`: o administrador convida profissional ou administrador por e-mail. Cria a conta no Supabase Auth (com convite) só se o e-mail ainda não existir e grava os papéis com o token do próprio administrador, valendo RLS e auditoria.
+- Regras puras em `supabase/functions/_compartilhado`, testadas pelo vitest do app; os tipos das funções são conferidos com o Deno no CI.
+
+E-mail de convite: em **Authentication → Emails → Invite user**, troque o link para `{{ .SiteURL }}/auth/retorno?token_hash={{ .TokenHash }}&type=invite`, assim o link não carrega tokens no endereço.
+
 ## Versão web na Vercel
 
 A versão web é a exportação estática do Expo (`pnpm build` em `apps/mobile`, saída em `dist`), publicada pela integração da Vercel com o GitHub: cada PR ganha um endereço de prévia e o `main` vai para `https://app.prumoplus.com.br`. As regras de build e os cabeçalhos de segurança estão em `apps/mobile/vercel.json`.
@@ -87,6 +96,7 @@ O SQLCipher é um componente nativo e não roda no Expo Go. Para testar no apare
 - `packages/types`: tipos compartilhados.
 - `supabase/migrations`: migrações do banco, uma por lote, com RLS em todas as tabelas.
 - `infra/powersync`: PowerSync autohospedado na VPS (sincronização offline); ver o README da pasta.
+- `supabase/functions`: funções do servidor (Deno) e regras compartilhadas.
 - `supabase/dev`: scripts manuais só para o projeto de desenvolvimento.
 - `supabase/tests`: testes de banco; `00_supabase_stub.sql` imita o mínimo do Supabase para rodar num PostgreSQL comum.
 - `docs/especificacao`: entregáveis aprovados.
