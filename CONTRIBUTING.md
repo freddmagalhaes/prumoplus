@@ -52,6 +52,17 @@ Nenhum dos dois vai para o código nem para o chat.
 
 O e-mail padrão do Supabase envia poucas mensagens por hora; para produção, configure um SMTP próprio.
 
+## Versão web na Vercel
+
+A versão web é a exportação estática do Expo (`pnpm build` em `apps/mobile`, saída em `dist`), publicada pela integração da Vercel com o GitHub: cada PR ganha um endereço de prévia e o `main` vai para `https://app.prumoplus.com.br`. As regras de build e os cabeçalhos de segurança estão em `apps/mobile/vercel.json`.
+
+Configuração do projeto na Vercel (uma vez):
+
+1. **Add New → Project**, importar `freddmagalhaes/prumoplus` e, em **Root Directory**, escolher `apps/mobile`. O resto vem do `vercel.json`.
+2. Em **Environment Variables**, as três variáveis públicas de `apps/mobile/.env.example` (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_POWERSYNC_URL`), para Production e Preview.
+3. Em **Settings → Domains**, adicionar `app.prumoplus.com.br` e criar no Registro.br o registro que a Vercel indicar.
+4. No Supabase, em **Authentication → URL Configuration**: Site URL `https://app.prumoplus.com.br` e, em Redirect URLs, `https://app.prumoplus.com.br/**`, o endereço das prévias que a Vercel mostrar (no formato `https://*-<time>.vercel.app/**`), além de `http://localhost:8081/**` e `prumoplus://**`.
+
 ## Sincronização offline
 
 Decisão de 09/12/2026: o banco local criptografado (PowerSync com SQLCipher) existe só no celular e no tablet. No navegador os dados vêm direto do Supabase e nada de saúde fica salvo no computador.
