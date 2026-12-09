@@ -63,10 +63,10 @@ Decisão de 09/12/2026: o banco local criptografado (PowerSync com SQLCipher) ex
 
 O SQLCipher é um componente nativo e não roda no Expo Go. Para testar no aparelho:
 
-1. Crie uma conta gratuita em expo.dev.
-2. Em `apps/mobile`: `npx eas-cli@latest login` e depois `npx eas-cli@latest init` (liga o projeto à conta e grava o `projectId` no `app.json`; esse arquivo vai para o repositório por PR).
-3. Gere o app de teste para Android: `npx eas-cli@latest build --profile development --platform android`. Ao terminar, o EAS mostra um link e um QR code para instalar o APK no aparelho.
-4. No computador, com `apps/mobile/.env` preenchido: `pnpm --filter @prumoplus/mobile start`, e abra o projeto pelo app instalado.
+1. Conta em expo.dev com um projeto chamado `prumoplus`, e o token de acesso guardado como segredo `EXPO_TOKEN` do repositório.
+2. A ação **Build de teste (EAS)** roda sozinha quando ela ou o `eas.json` mudam no `main`, e pode ser disparada na aba Actions ("Run workflow"). Ela liga o app ao projeto e inicia o build no EAS; o EAS cria e guarda a assinatura Android na primeira vez.
+3. Em expo.dev → projeto `prumoplus` → Builds, abra o build pronto e instale o APK no aparelho pelo QR code.
+4. Abra o PrumoPlus instalado e entre com a conta de teste (o perfil `preview` já traz o código do app; o perfil `development` precisa de `pnpm --filter @prumoplus/mobile start` rodando num computador).
 5. Na tela inicial, toque em "Testar sincronização offline": grave textos com o modo avião ligado, desligue o modo avião e confira as linhas na tabela `sincronizacao_teste` do Supabase.
 
 ## Estrutura
