@@ -67,7 +67,7 @@ O SQLCipher é um componente nativo e não roda no Expo Go. Para testar no apare
 2. A ação **Build de teste (EAS)** roda sozinha quando ela ou o `eas.json` mudam no `main`, e pode ser disparada na aba Actions ("Run workflow"). Ela liga o app ao projeto e inicia o build no EAS; o EAS cria e guarda a assinatura Android na primeira vez.
 3. Em expo.dev → projeto `prumoplus` → Builds, abra o build pronto e instale o APK no aparelho pelo QR code.
 4. Abra o PrumoPlus instalado e entre com a conta de teste (o perfil `preview` já traz o código do app; o perfil `development` precisa de `pnpm --filter @prumoplus/mobile start` rodando num computador).
-5. Na tela inicial, toque em "Testar sincronização offline": grave textos com o modo avião ligado, desligue o modo avião e confira as linhas na tabela `sincronizacao_teste` do Supabase.
+5. A tela de teste não tem botão no início (validada em 09/12/2026: três textos gravados no modo avião chegaram ao Supabase). Para abri-la no aparelho, use o link `prumoplus://sincronizacao`: grave textos com o modo avião ligado, desligue o modo avião e confira as linhas na tabela `sincronizacao_teste` do Supabase.
 
 ## Estrutura
 

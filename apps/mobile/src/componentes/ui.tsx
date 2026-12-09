@@ -27,9 +27,15 @@ export const cores = {
   fundoErro: '#FEF2F2',
 };
 
-function usePaleta() {
+// Cores que mudam no modo escuro. No escuro, o índigo de foco vira um índigo
+// claro (#A5B4FC), para manter o contraste do WCAG 2.2 AA sobre fundo escuro.
+export function usePaleta() {
   const escuro = useColorScheme() === 'dark';
   return {
+    escuro,
+    foco: escuro ? '#A5B4FC' : cores.foco,
+    textoSobreFoco: escuro ? cores.foco : '#FFFFFF',
+    perigo: escuro ? '#FCA5A5' : cores.erro,
     fundo: escuro ? '#121212' : '#FFFFFF',
     texto: escuro ? '#F2F2F2' : '#1A1A1A',
     secundario: escuro ? '#B8B8B8' : '#555555',
@@ -93,6 +99,7 @@ export function Botao({
   desativado?: boolean;
   variante?: 'principal' | 'secundario';
 }) {
+  const paleta = usePaleta();
   const inativo = desativado || ocupado;
   const principal = variante === 'principal';
   return (
@@ -103,13 +110,13 @@ export function Botao({
       onPress={onPress}
       style={({ pressed }) => [
         estilos.botao,
-        principal ? { backgroundColor: cores.acao } : { borderColor: cores.foco, borderWidth: 2 },
+        principal ? { backgroundColor: cores.acao } : { borderColor: paleta.foco, borderWidth: 2 },
         (pressed || inativo) && { opacity: 0.6 },
       ]}>
       {ocupado ? (
-        <ActivityIndicator color={principal ? '#FFFFFF' : cores.foco} />
+        <ActivityIndicator color={principal ? '#FFFFFF' : paleta.foco} />
       ) : (
-        <Text style={[estilos.botaoTexto, { color: principal ? '#FFFFFF' : cores.foco }]}>{titulo}</Text>
+        <Text style={[estilos.botaoTexto, { color: principal ? '#FFFFFF' : paleta.foco }]}>{titulo}</Text>
       )}
     </Pressable>
   );
@@ -124,8 +131,9 @@ export function Alternador<T extends string>({
   valor: T;
   onChange: (valor: T) => void;
 }) {
+  const paleta = usePaleta();
   return (
-    <View accessibilityRole="tablist" style={estilos.alternador}>
+    <View accessibilityRole="tablist" style={[estilos.alternador, { borderColor: paleta.foco }]}>
       {opcoes.map((opcao) => {
         const ativo = opcao.valor === valor;
         return (
@@ -134,8 +142,10 @@ export function Alternador<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: ativo }}
             onPress={() => onChange(opcao.valor)}
-            style={[estilos.alternadorOpcao, ativo && { backgroundColor: cores.foco }]}>
-            <Text style={[estilos.alternadorTexto, { color: ativo ? '#FFFFFF' : cores.foco }]}>{opcao.rotulo}</Text>
+            style={[estilos.alternadorOpcao, ativo && { backgroundColor: paleta.foco }]}>
+            <Text style={[estilos.alternadorTexto, { color: ativo ? paleta.textoSobreFoco : paleta.foco }]}>
+              {opcao.rotulo}
+            </Text>
           </Pressable>
         );
       })}
@@ -144,8 +154,14 @@ export function Alternador<T extends string>({
 }
 
 export function Aviso({ tipo, children }: { tipo: 'erro' | 'aviso' | 'sucesso'; children: ReactNode }) {
-  const estilo =
-    tipo === 'erro'
+  const { escuro } = usePaleta();
+  const estilo = escuro
+    ? tipo === 'erro'
+      ? { backgroundColor: '#450A0A', borderColor: '#F87171', color: '#FECACA' }
+      : tipo === 'aviso'
+        ? { backgroundColor: '#422006', borderColor: cores.bordaAviso, color: '#FDE68A' }
+        : { backgroundColor: '#1E1B4B', borderColor: '#A5B4FC', color: '#E0E7FF' }
+    : tipo === 'erro'
       ? { backgroundColor: cores.fundoErro, borderColor: cores.erro, color: cores.erro }
       : tipo === 'aviso'
         ? { backgroundColor: cores.fundoAviso, borderColor: cores.bordaAviso, color: cores.aviso }
@@ -180,7 +196,7 @@ const estilos = StyleSheet.create({
   campo: { minHeight: 52, borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, fontSize: 18 },
   botao: { minHeight: 52, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   botaoTexto: { fontSize: 17, fontWeight: '700' },
-  alternador: { flexDirection: 'row', borderWidth: 2, borderColor: cores.foco, borderRadius: 10, overflow: 'hidden' },
+  alternador: { flexDirection: 'row', borderWidth: 2, borderRadius: 10, overflow: 'hidden' },
   alternadorOpcao: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   alternadorTexto: { fontSize: 16, fontWeight: '600' },
   aviso: { borderWidth: 1, borderLeftWidth: 4, borderRadius: 8, padding: 12 },
