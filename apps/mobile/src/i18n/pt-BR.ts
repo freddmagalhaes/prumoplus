@@ -56,6 +56,27 @@ export const ptBR = {
       responsavel: 'Responsável',
     } as Record<string, string>,
   },
+  sincronizacao: {
+    titulo: 'Teste de sincronização',
+    abrir: 'Testar sincronização offline',
+    explicacao:
+      'Os textos ficam guardados no aparelho, criptografados, e vão para o servidor quando houver internet. Teste com o modo avião ligado.',
+    conectado: 'Conectado ao servidor de sincronização',
+    semConexao: 'Sem conexão: as alterações ficam no aparelho e são enviadas depois',
+    ultimaSincronizacao: 'Última sincronização: {quando}',
+    nunca: 'ainda não sincronizou',
+    enviando: 'Enviando alterações…',
+    nadaPendente: 'Nenhum envio em andamento',
+    recusados: '{total} alteração(ões) recusada(s) pelo servidor',
+    novoTexto: 'Novo texto',
+    adicionar: 'Adicionar',
+    apagar: 'Apagar',
+    vazio: 'Nenhum texto ainda.',
+    voltar: 'Voltar',
+    soNoAparelho:
+      'No navegador os dados ficam só online e nada é salvo no computador. A sincronização offline é do celular e do tablet.',
+    semEndereco: 'O app não está configurado: falta EXPO_PUBLIC_POWERSYNC_URL.',
+  },
   erros: {
     generico: 'Não foi possível concluir. Verifique a conexão e tente de novo.',
     credenciaisInvalidas: 'E-mail ou senha incorretos.',

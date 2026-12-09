@@ -1,0 +1,69 @@
+# Gera o app de teste no EAS a partir do main. O perfil preview já leva o
+# código JavaScript dentro do APK, então funciona sem computador ligado.
+# Roda sozinho quando esta ação ou o eas.json mudam no main, e pode ser
+# disparado à mão na aba Actions ("Run workflow").
+# Precisa do segredo EXPO_TOKEN (expo.dev → Account settings → Access tokens).
+name: Build de teste (EAS)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/mobile/eas.json
+      - .github/workflows/build-teste-eas.yml
+  workflow_dispatch:
+    inputs:
+      perfil:
+        description: Perfil do eas.json
+        type: choice
+        options: [preview, development]
+        default: preview
+
+concurrency:
+  group: build-teste-eas
+  cancel-in-progress: false
+
+jobs:
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir segredo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Cadastre EXPO_TOKEN em Settings > Secrets and variables > Actions do repositório."
+            exit 1
+          fi
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+          packager: pnpm
+
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+
+      # Liga o app ao projeto "prumoplus" da conta do token. O projectId aparece
+      # no log para ser gravado no app.json do repositório por PR.
+      - name: Ligar ao projeto no EAS
+        run: |
+          eas init --non-interactive --force
+          echo "== projeto"; node -e "const a=require('./app.json').expo; console.log(JSON.stringify({owner: a.owner, eas: a.extra && a.extra.eas}))"
+
+      - name: Iniciar o build
+        run: eas build --profile "${{ inputs.perfil || 'preview' }}" --platform android --non-interactive --no-wait

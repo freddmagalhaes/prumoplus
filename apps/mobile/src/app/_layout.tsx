@@ -3,6 +3,7 @@ import { useColorScheme } from 'react-native';
 
 import { rotaDaEtapa } from '@/auth/etapa';
 import { ProvedorDeAcesso, useAcesso } from '@/auth/ProvedorDeAcesso';
+import { ProvedorDeSincronizacao } from '@/sync/ProvedorDeSincronizacao';
 
 // Cada grupo de telas só abre na etapa certa do acesso; fora dela, o usuário
 // é levado para a tela da etapa em que está (entrar, segundo fator ou início).
@@ -15,6 +16,7 @@ function Rotas() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={etapa === 'liberado' || etapa === 'carregando'} redirectTo={destino}>
         <Stack.Screen name="index" />
+        <Stack.Screen name="sincronizacao" />
       </Stack.Protected>
       <Stack.Protected guard={etapa === 'entrar'} redirectTo={destino}>
         <Stack.Screen name="entrar" />
@@ -36,7 +38,9 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <ProvedorDeAcesso>
-        <Rotas />
+        <ProvedorDeSincronizacao>
+          <Rotas />
+        </ProvedorDeSincronizacao>
       </ProvedorDeAcesso>
     </ThemeProvider>
   );

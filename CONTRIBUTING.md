@@ -52,6 +52,23 @@ Nenhum dos dois vai para o código nem para o chat.
 
 O e-mail padrão do Supabase envia poucas mensagens por hora; para produção, configure um SMTP próprio.
 
+## Sincronização offline
+
+Decisão de 09/12/2026: o banco local criptografado (PowerSync com SQLCipher) existe só no celular e no tablet. No navegador os dados vêm direto do Supabase e nada de saúde fica salvo no computador.
+
+- A chave do banco local é gerada no primeiro uso e guardada no Keychain (iOS) ou Keystore (Android), só com o aparelho desbloqueado e fora dos backups.
+- Ao sair da conta, o app para a sincronização e apaga os dados locais.
+- Alterações recusadas de vez pelo Supabase (regra de acesso ou dado inválido) não somem: ficam na tabela local `envio_recusado`.
+- O servidor do PowerSync está descrito em `infra/powersync/README.md`.
+
+O SQLCipher é um componente nativo e não roda no Expo Go. Para testar no aparelho:
+
+1. Conta em expo.dev com um projeto chamado `prumoplus`, e o token de acesso guardado como segredo `EXPO_TOKEN` do repositório.
+2. A ação **Build de teste (EAS)** roda sozinha quando ela ou o `eas.json` mudam no `main`, e pode ser disparada na aba Actions ("Run workflow"). Ela liga o app ao projeto e inicia o build no EAS; o EAS cria e guarda a assinatura Android na primeira vez.
+3. Em expo.dev → projeto `prumoplus` → Builds, abra o build pronto e instale o APK no aparelho pelo QR code.
+4. Abra o PrumoPlus instalado e entre com a conta de teste (o perfil `preview` já traz o código do app; o perfil `development` precisa de `pnpm --filter @prumoplus/mobile start` rodando num computador).
+5. Na tela inicial, toque em "Testar sincronização offline": grave textos com o modo avião ligado, desligue o modo avião e confira as linhas na tabela `sincronizacao_teste` do Supabase.
+
 ## Estrutura
 
 - `apps/mobile`: app Expo (iOS, Android e web), com Expo Router.
