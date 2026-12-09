@@ -56,9 +56,14 @@ export const ptBR = {
       responsavel: 'Responsável',
     } as Record<string, string>,
   },
+  tema: {
+    titulo: 'Tema',
+    sistema: 'Igual ao celular',
+    claro: 'Claro',
+    escuro: 'Escuro',
+  },
   sincronizacao: {
     titulo: 'Teste de sincronização',
-    abrir: 'Testar sincronização offline',
     explicacao:
       'Os textos ficam guardados no aparelho, criptografados, e vão para o servidor quando houver internet. Teste com o modo avião ligado.',
     conectado: 'Conectado ao servidor de sincronização',

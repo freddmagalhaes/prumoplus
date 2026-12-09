@@ -1,9 +1,9 @@
 import { DarkTheme, DefaultTheme, ThemeProvider, Stack, type Href } from 'expo-router';
-import { useColorScheme } from 'react-native';
 
 import { rotaDaEtapa } from '@/auth/etapa';
 import { ProvedorDeAcesso, useAcesso } from '@/auth/ProvedorDeAcesso';
 import { ProvedorDeSincronizacao } from '@/sync/ProvedorDeSincronizacao';
+import { ProvedorDeTema, useTema } from '@/tema/ProvedorDeTema';
 
 // Cada grupo de telas só abre na etapa certa do acesso; fora dela, o usuário
 // é levado para a tela da etapa em que está (entrar, segundo fator ou início).
@@ -33,15 +33,21 @@ function Rotas() {
   );
 }
 
+function ComTema({ children }: { children: React.ReactNode }) {
+  const { esquema } = useTema();
+  return <ThemeProvider value={esquema === 'dark' ? DarkTheme : DefaultTheme}>{children}</ThemeProvider>;
+}
+
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <ProvedorDeAcesso>
-        <ProvedorDeSincronizacao>
-          <Rotas />
-        </ProvedorDeSincronizacao>
-      </ProvedorDeAcesso>
-    </ThemeProvider>
+    <ProvedorDeTema>
+      <ComTema>
+        <ProvedorDeAcesso>
+          <ProvedorDeSincronizacao>
+            <Rotas />
+          </ProvedorDeSincronizacao>
+        </ProvedorDeAcesso>
+      </ComTema>
+    </ProvedorDeTema>
   );
 }
