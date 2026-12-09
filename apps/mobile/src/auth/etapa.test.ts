@@ -62,6 +62,33 @@ describe('etapaDoAcesso', () => {
   });
 });
 
+describe('etapas do convite', () => {
+  it('conta convidada define a senha antes de tudo', () => {
+    expect(etapaDoAcesso({ ...base, papeis: ['profissional'], senhaPendente: true })).toBe('definir-senha');
+  });
+
+  it('depois da senha, o profissional sem TOTP configura o segundo fator', () => {
+    expect(etapaDoAcesso({ ...base, papeis: ['profissional'], crefPendente: true })).toBe('configurar-segundo-fator');
+  });
+
+  it('com segundo fator, o profissional sem CREF completa o cadastro', () => {
+    expect(
+      etapaDoAcesso({ ...base, papeis: ['profissional'], nivelAtual: 'aal2', nivelPossivel: 'aal2', crefPendente: true }),
+    ).toBe('completar-cadastro');
+  });
+
+  it('com CREF, está liberado', () => {
+    expect(
+      etapaDoAcesso({ ...base, papeis: ['profissional'], nivelAtual: 'aal2', nivelPossivel: 'aal2', crefPendente: false }),
+    ).toBe('liberado');
+  });
+
+  it('rotas das novas etapas', () => {
+    expect(rotaDaEtapa('definir-senha')).toBe('/conta/senha');
+    expect(rotaDaEtapa('completar-cadastro')).toBe('/conta/cref');
+  });
+});
+
 describe('precisaSegundoFator', () => {
   it('só para papéis da equipe', () => {
     expect(precisaSegundoFator(['aluno', 'responsavel'])).toBe(false);

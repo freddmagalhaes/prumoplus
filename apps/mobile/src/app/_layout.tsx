@@ -28,6 +28,12 @@ function Rotas() {
       <Stack.Protected guard={etapa === 'confirmar-segundo-fator'} redirectTo={destino}>
         <Stack.Screen name="segundo-fator/codigo" />
       </Stack.Protected>
+      <Stack.Protected guard={etapa === 'definir-senha'} redirectTo={destino}>
+        <Stack.Screen name="conta/senha" />
+      </Stack.Protected>
+      <Stack.Protected guard={etapa === 'completar-cadastro'} redirectTo={destino}>
+        <Stack.Screen name="conta/cref" />
+      </Stack.Protected>
       {/* Retorno do link mágico: aberto em qualquer etapa. */}
       <Stack.Screen name="auth/retorno" />
     </Stack>

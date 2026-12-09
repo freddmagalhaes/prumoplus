@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { configuracaoPresente, supabase } from '@/lib/supabase';
 import { desconectarEApagar } from '@/sync/banco';
 
+import { academiasSemCref } from './cadastro';
 import { etapaDoAcesso, type Etapa, type NivelDeAcesso } from './etapa';
 
 interface Acesso {
@@ -17,6 +18,8 @@ interface Acesso {
   nome: string | null;
   nivelAtual: NivelDeAcesso | null;
   configurado: boolean;
+  /** Academias em que o usuário é profissional e ainda não informou o CREF. */
+  academiasPendentesDeCref: readonly string[];
   /** Relê papéis e nível depois de ativar ou confirmar o segundo fator. */
   atualizar: () => Promise<void>;
   sair: () => Promise<void>;
@@ -37,17 +40,21 @@ interface Detalhes {
   nome: string | null;
   nivelAtual: NivelDeAcesso | null;
   nivelPossivel: NivelDeAcesso | null;
+  /** Academias em que o usuário já tem cadastro de profissional (CREF). */
+  academiasComCref: readonly string[];
 }
 
-const SEM_DETALHES: Detalhes = { token: '', papeis: [], vinculos: [], nome: null, nivelAtual: null, nivelPossivel: null };
+const SEM_DETALHES: Detalhes = { token: '', papeis: [], vinculos: [], nome: null, nivelAtual: null, nivelPossivel: null, academiasComCref: [] };
 
 async function buscarDetalhes(sessao: Session | null): Promise<Detalhes> {
   if (!sessao) return SEM_DETALHES;
   const cliente = supabase();
-  const [nivel, papeisLidos, usuario] = await Promise.all([
+  const [nivel, papeisLidos, usuario, cadastros] = await Promise.all([
     cliente.auth.mfa.getAuthenticatorAssuranceLevel(),
     cliente.from('papel_usuario').select('papel, organizacao_id').eq('usuario_id', sessao.user.id).eq('ativo', true),
     cliente.from('usuario').select('nome').eq('id', sessao.user.id).maybeSingle(),
+    // Sem segundo fator o banco não mostra estes cadastros; a etapa do CREF só vem depois do TOTP.
+    cliente.from('profissional').select('organizacao_id').eq('usuario_id', sessao.user.id),
   ]);
   return {
     token: sessao.access_token,
@@ -59,6 +66,7 @@ async function buscarDetalhes(sessao: Session | null): Promise<Detalhes> {
     nome: (usuario.data?.nome as string | undefined) ?? null,
     nivelAtual: (nivel.data?.currentLevel as NivelDeAcesso | null) ?? null,
     nivelPossivel: (nivel.data?.nextLevel as NivelDeAcesso | null) ?? null,
+    academiasComCref: (cadastros.data ?? []).map((linha) => linha.organizacao_id as string),
   };
 }
 
@@ -73,6 +81,7 @@ export function ProvedorDeAcesso({ children }: { children: ReactNode }) {
   const [nome, setNome] = useState<string | null>(null);
   const [nivelAtual, setNivelAtual] = useState<NivelDeAcesso | null>(null);
   const [nivelPossivel, setNivelPossivel] = useState<NivelDeAcesso | null>(null);
+  const [academiasComCref, setAcademiasComCref] = useState<readonly string[]>([]);
 
   useEffect(() => {
     if (!configurado) return;
@@ -95,6 +104,7 @@ export function ProvedorDeAcesso({ children }: { children: ReactNode }) {
     setNome(detalhes.nome);
     setNivelAtual(detalhes.nivelAtual);
     setNivelPossivel(detalhes.nivelPossivel);
+    setAcademiasComCref(detalhes.academiasComCref);
     setDetalhesDe(detalhes.token);
   }, []);
 
@@ -134,17 +144,20 @@ export function ProvedorDeAcesso({ children }: { children: ReactNode }) {
         papeis,
         nivelAtual,
         nivelPossivel,
+        senhaPendente: sessao?.user.user_metadata?.senha_definida === false,
+        crefPendente: academiasSemCref(vinculos, academiasComCref).length > 0,
       }),
       sessao,
       papeis,
       vinculos,
+      academiasPendentesDeCref: academiasSemCref(vinculos, academiasComCref),
       nome,
       nivelAtual,
       configurado,
       atualizar,
       sair,
     }),
-    [sessaoLida, detalhesDe, token, configurado, sessao, papeis, vinculos, nome, nivelAtual, nivelPossivel, atualizar, sair],
+    [sessaoLida, detalhesDe, token, configurado, sessao, papeis, vinculos, academiasComCref, nome, nivelAtual, nivelPossivel, atualizar, sair],
   );
 
   return <ContextoDeAcesso.Provider value={valor}>{children}</ContextoDeAcesso.Provider>;

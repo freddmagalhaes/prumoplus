@@ -1,7 +1,10 @@
 // Leitura e gravação dos dados da academia no Supabase (online).
 // As regras de acesso (RLS) do banco decidem o que cada um vê e altera.
+import { FunctionsHttpError } from '@supabase/supabase-js';
+
 import { supabase } from '@/lib/supabase';
 
+import { chaveDoErroDeConvite, type LinhaDePapel } from './equipe';
 import type { DadosDaUnidade } from './regras';
 
 export interface Academia {
@@ -96,5 +99,78 @@ export async function editarUnidade(id: string, dados: DadosDaUnidade): Promise<
     .select('id');
   if (error) falhar(error);
   // Sem linha alterada: a regra de acesso recusou (ou a unidade não existe mais).
+  if (!data || data.length === 0) falhar({ code: '42501' });
+}
+
+// ---------- Equipe (M1-03) ----------
+
+export async function listarPapeisDaEquipe(organizacaoId: string): Promise<{ linhas: LinhaDePapel[]; crefs: Map<string, string> }> {
+  const [papeis, profissionais] = await Promise.all([
+    supabase()
+      .from('papel_usuario')
+      .select('id, usuario_id, papel, ativo, usuario:usuario_id (nome, email), unidade:unidade_id (nome)')
+      .eq('organizacao_id', organizacaoId)
+      .in('papel', ['administrador', 'profissional', 'autonomo']),
+    supabase().from('profissional').select('usuario_id, cref_numero, cref_regiao').eq('organizacao_id', organizacaoId),
+  ]);
+  if (papeis.error) falhar(papeis.error);
+  if (profissionais.error) falhar(profissionais.error);
+  type Linha = {
+    id: string;
+    usuario_id: string;
+    papel: string;
+    ativo: boolean;
+    usuario: { nome: string; email: string | null } | null;
+    unidade: { nome: string } | null;
+  };
+  const linhas = ((papeis.data ?? []) as unknown as Linha[]).map((l) => ({
+    id: l.id,
+    usuarioId: l.usuario_id,
+    nome: l.usuario?.nome ?? '—',
+    email: l.usuario?.email ?? null,
+    papel: l.papel,
+    ativo: l.ativo,
+    unidade: l.unidade?.nome ?? null,
+  }));
+  const crefs = new Map(
+    (profissionais.data ?? []).map((p) => [p.usuario_id as string, `${p.cref_numero}-${p.cref_regiao}`]),
+  );
+  return { linhas, crefs };
+}
+
+export class ErroDeConvite extends Error {
+  constructor(readonly chave: string) {
+    super(chave);
+  }
+}
+
+export async function convidarMembro(pedido: {
+  organizacaoId: string;
+  email: string;
+  nome: string;
+  papel: 'profissional' | 'administrador';
+  unidades: string[];
+}): Promise<{ convidado: boolean }> {
+  const { data, error } = await supabase().functions.invoke('convidar-membro', { body: pedido });
+  if (error) {
+    let corpo: { erro?: string; detalhes?: string[] } = {};
+    if (error instanceof FunctionsHttpError) {
+      corpo = await error.context.json().catch(() => ({}));
+    }
+    throw new ErroDeConvite(chaveDoErroDeConvite(corpo.erro, corpo.detalhes));
+  }
+  return { convidado: Boolean((data as { convidado?: boolean } | null)?.convidado) };
+}
+
+/** Ativa ou desativa os papéis de equipe de uma pessoa nesta academia. */
+export async function alterarAtividadeDoMembro(organizacaoId: string, usuarioId: string, ativo: boolean): Promise<void> {
+  const { data, error } = await supabase()
+    .from('papel_usuario')
+    .update({ ativo, atualizado_em: new Date().toISOString() })
+    .eq('organizacao_id', organizacaoId)
+    .eq('usuario_id', usuarioId)
+    .in('papel', ['administrador', 'profissional', 'autonomo'])
+    .select('id');
+  if (error) falhar(error);
   if (!data || data.length === 0) falhar({ code: '42501' });
 }
