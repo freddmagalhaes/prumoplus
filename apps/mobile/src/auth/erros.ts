@@ -17,6 +17,11 @@ const MENSAGENS: Record<string, keyof typeof textos.erros> = {
   flow_state_not_found: 'linkOutroAparelho',
   flow_state_expired: 'linkExpirado',
   bad_code_verifier: 'linkOutroAparelho',
+  // Postgres (gravações nas tabelas)
+  '42501': 'semPermissao',
+  '23514': 'dadoInvalido',
+  '23502': 'dadoInvalido',
+  '22001': 'dadoInvalido',
 };
 
 export function mensagemDeErro(erro: unknown): string {
