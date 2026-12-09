@@ -176,6 +176,89 @@ export function Aviso({ tipo, children }: { tipo: 'erro' | 'aviso' | 'sucesso'; 
   );
 }
 
+/** Lista de opções em que só uma fica marcada (botões de opção). */
+export function Escolha<T extends string>({
+  rotulo,
+  opcoes,
+  valor,
+  onChange,
+}: {
+  rotulo: string;
+  opcoes: readonly { valor: T; rotulo: string }[];
+  valor: T;
+  onChange: (valor: T) => void;
+}) {
+  const paleta = usePaleta();
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={rotulo} style={estilos.campoGrupo}>
+      <Text style={[estilos.rotulo, { color: paleta.texto }]}>{rotulo}</Text>
+      {opcoes.map((opcao) => {
+        const marcada = opcao.valor === valor;
+        return (
+          <Pressable
+            key={opcao.valor}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: marcada }}
+            onPress={() => onChange(opcao.valor)}
+            style={[estilos.opcao, { borderColor: marcada ? paleta.foco : paleta.borda }]}>
+            <View style={[estilos.bolinha, { borderColor: paleta.foco }]}>
+              {marcada ? <View style={[estilos.bolinhaMarcada, { backgroundColor: paleta.foco }]} /> : null}
+            </View>
+            <Text style={[estilos.opcaoTexto, { color: paleta.texto }]}>{opcao.rotulo}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Número em destaque do painel (só contagens, nunca dado individual). */
+export function Indicador({ valor, rotulo }: { valor: number | string; rotulo: string }) {
+  const paleta = usePaleta();
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${rotulo}: ${valor}`}
+      style={[estilos.indicador, { borderColor: paleta.borda, backgroundColor: paleta.campo }]}>
+      <Text style={[estilos.indicadorValor, { color: paleta.foco }]}>{valor}</Text>
+      <Text style={[estilos.indicadorRotulo, { color: paleta.secundario }]}>{rotulo}</Text>
+    </View>
+  );
+}
+
+export function GradeDeIndicadores({ children }: { children: ReactNode }) {
+  return <View style={estilos.grade}>{children}</View>;
+}
+
+/** Linha tocável de lista ou menu, com descrição opcional. */
+export function ItemDeLista({
+  titulo,
+  descricao,
+  onPress,
+}: {
+  titulo: string;
+  descricao?: string | null;
+  onPress: () => void;
+}) {
+  const paleta = usePaleta();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        estilos.item,
+        { borderColor: paleta.borda, backgroundColor: paleta.campo },
+        pressed && { opacity: 0.7 },
+      ]}>
+      <View style={estilos.itemTextos}>
+        <Text style={[estilos.itemTitulo, { color: paleta.texto }]}>{titulo}</Text>
+        {descricao ? <Text style={[estilos.itemDescricao, { color: paleta.secundario }]}>{descricao}</Text> : null}
+      </View>
+      <Text style={[estilos.itemSeta, { color: paleta.foco }]}>›</Text>
+    </Pressable>
+  );
+}
+
 export function Carregando({ texto }: { texto: string }) {
   const paleta = usePaleta();
   return (
@@ -203,4 +286,17 @@ const estilos = StyleSheet.create({
   aviso: { borderWidth: 1, borderLeftWidth: 4, borderRadius: 8, padding: 12 },
   avisoTexto: { fontSize: 15, lineHeight: 22 },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  opcao: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
+  bolinha: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  bolinhaMarcada: { width: 12, height: 12, borderRadius: 6 },
+  opcaoTexto: { flex: 1, fontSize: 16 },
+  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  indicador: { flexGrow: 1, flexBasis: 140, borderWidth: 1, borderRadius: 12, padding: 16, gap: 4 },
+  indicadorValor: { fontSize: 32, fontWeight: '700' },
+  indicadorRotulo: { fontSize: 15 },
+  item: { minHeight: 56, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, gap: 12 },
+  itemTextos: { flex: 1, gap: 2 },
+  itemTitulo: { fontSize: 17, fontWeight: '600' },
+  itemDescricao: { fontSize: 15 },
+  itemSeta: { fontSize: 28, fontWeight: '300' },
 });

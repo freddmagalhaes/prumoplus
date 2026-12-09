@@ -1,3 +1,6 @@
+import { useRouter } from 'expo-router';
+
+import { useAcademiaAdministrada } from '@/admin/useAcademia';
 import { useAcesso } from '@/auth/ProvedorDeAcesso';
 import { Alternador, Aviso, Botao, Carregando, Paragrafo, Tela } from '@/componentes/ui';
 import { textos } from '@/i18n';
@@ -10,6 +13,8 @@ export default function Inicio() {
   const { etapa, nome, papeis, nivelAtual, sair } = useAcesso();
   const t = textos.inicio;
   const { escolha, escolher } = useTema();
+  const router = useRouter();
+  const academiaAdministrada = useAcademiaAdministrada();
   if (etapa === 'carregando') return <Carregando texto={textos.app.carregando} />;
 
   return (
@@ -26,6 +31,7 @@ export default function Inicio() {
         </>
       )}
       {nivelAtual === 'aal2' ? <Aviso tipo="sucesso">{t.segundoFatorAtivo}</Aviso> : null}
+      {academiaAdministrada ? <Botao titulo={textos.admin.abrir} onPress={() => router.push('/admin')} /> : null}
       <Paragrafo>{textos.tema.titulo}</Paragrafo>
       <Alternador<EscolhaDeTema>
         opcoes={[

@@ -12,6 +12,8 @@ interface Acesso {
   etapa: Etapa;
   sessao: Session | null;
   papeis: readonly string[];
+  /** Papéis ativos com a academia (organização) de cada um. */
+  vinculos: readonly VinculoDePapel[];
   nome: string | null;
   nivelAtual: NivelDeAcesso | null;
   configurado: boolean;
@@ -22,28 +24,38 @@ interface Acesso {
 
 const ContextoDeAcesso = createContext<Acesso | null>(null);
 
+export interface VinculoDePapel {
+  organizacaoId: string;
+  papel: string;
+}
+
 interface Detalhes {
   /** Token a que estes detalhes se referem ('' = sem sessão). */
   token: string;
   papeis: readonly string[];
+  vinculos: readonly VinculoDePapel[];
   nome: string | null;
   nivelAtual: NivelDeAcesso | null;
   nivelPossivel: NivelDeAcesso | null;
 }
 
-const SEM_DETALHES: Detalhes = { token: '', papeis: [], nome: null, nivelAtual: null, nivelPossivel: null };
+const SEM_DETALHES: Detalhes = { token: '', papeis: [], vinculos: [], nome: null, nivelAtual: null, nivelPossivel: null };
 
 async function buscarDetalhes(sessao: Session | null): Promise<Detalhes> {
   if (!sessao) return SEM_DETALHES;
   const cliente = supabase();
   const [nivel, papeisLidos, usuario] = await Promise.all([
     cliente.auth.mfa.getAuthenticatorAssuranceLevel(),
-    cliente.from('papel_usuario').select('papel').eq('usuario_id', sessao.user.id).eq('ativo', true),
+    cliente.from('papel_usuario').select('papel, organizacao_id').eq('usuario_id', sessao.user.id).eq('ativo', true),
     cliente.from('usuario').select('nome').eq('id', sessao.user.id).maybeSingle(),
   ]);
   return {
     token: sessao.access_token,
     papeis: [...new Set((papeisLidos.data ?? []).map((linha) => linha.papel as string))],
+    vinculos: (papeisLidos.data ?? []).map((linha) => ({
+      organizacaoId: linha.organizacao_id as string,
+      papel: linha.papel as string,
+    })),
     nome: (usuario.data?.nome as string | undefined) ?? null,
     nivelAtual: (nivel.data?.currentLevel as NivelDeAcesso | null) ?? null,
     nivelPossivel: (nivel.data?.nextLevel as NivelDeAcesso | null) ?? null,
@@ -57,6 +69,7 @@ export function ProvedorDeAcesso({ children }: { children: ReactNode }) {
   // Token cuja leitura de papéis e nível já terminou ('' = sem sessão).
   const [detalhesDe, setDetalhesDe] = useState<string | null>(null);
   const [papeis, setPapeis] = useState<readonly string[]>([]);
+  const [vinculos, setVinculos] = useState<readonly VinculoDePapel[]>([]);
   const [nome, setNome] = useState<string | null>(null);
   const [nivelAtual, setNivelAtual] = useState<NivelDeAcesso | null>(null);
   const [nivelPossivel, setNivelPossivel] = useState<NivelDeAcesso | null>(null);
@@ -78,6 +91,7 @@ export function ProvedorDeAcesso({ children }: { children: ReactNode }) {
 
   const aplicarDetalhes = useCallback((detalhes: Detalhes) => {
     setPapeis(detalhes.papeis);
+    setVinculos(detalhes.vinculos);
     setNome(detalhes.nome);
     setNivelAtual(detalhes.nivelAtual);
     setNivelPossivel(detalhes.nivelPossivel);
@@ -123,13 +137,14 @@ export function ProvedorDeAcesso({ children }: { children: ReactNode }) {
       }),
       sessao,
       papeis,
+      vinculos,
       nome,
       nivelAtual,
       configurado,
       atualizar,
       sair,
     }),
-    [sessaoLida, detalhesDe, token, configurado, sessao, papeis, nome, nivelAtual, nivelPossivel, atualizar, sair],
+    [sessaoLida, detalhesDe, token, configurado, sessao, papeis, vinculos, nome, nivelAtual, nivelPossivel, atualizar, sair],
   );
 
   return <ContextoDeAcesso.Provider value={valor}>{children}</ContextoDeAcesso.Provider>;
