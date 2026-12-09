@@ -40,6 +40,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "owner": "freddgmagalhaes1s-team",
+    "extra": {
+      "eas": {
+        "projectId": "18b17b42-09f0-47b0-92c5-3a3933d2d733"
+      }
     }
   }
 }
