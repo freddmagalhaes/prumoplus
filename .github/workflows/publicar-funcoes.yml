@@ -41,9 +41,9 @@ jobs:
       # Endereços públicos do app; não são segredos.
       - name: Configurar endereços do app
         run: |
-          supabase secrets set --project-ref "$PROJETO" \
+          supabase secrets set --project-ref "$PROJETO" --yes \
             PRUMOPLUS_APP_URL=https://app.prumoplus.com.br \
             PRUMOPLUS_ORIGENS=https://app.prumoplus.com.br,http://localhost:8081
 
       - name: Publicar convidar-membro
-        run: supabase functions deploy convidar-membro --project-ref "$PROJETO" --no-verify-jwt
+        run: supabase functions deploy convidar-membro --project-ref "$PROJETO" --no-verify-jwt --yes
