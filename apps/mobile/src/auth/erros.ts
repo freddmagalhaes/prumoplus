@@ -22,6 +22,7 @@ const MENSAGENS: Record<string, keyof typeof textos.erros> = {
   '23514': 'dadoInvalido',
   '23502': 'dadoInvalido',
   '22001': 'dadoInvalido',
+  PP001: 'profissionalComAlunos',
 };
 
 export function mensagemDeErro(erro: unknown): string {

@@ -13,6 +13,8 @@ export type Etapa =
   | 'entrar'
   | 'configurar-segundo-fator'
   | 'confirmar-segundo-fator'
+  | 'definir-senha'
+  | 'completar-cadastro'
   | 'liberado';
 
 export interface EstadoDoAcesso {
@@ -24,6 +26,10 @@ export interface EstadoDoAcesso {
   nivelAtual: NivelDeAcesso | null;
   /** Nível que a conta alcança (nextLevel): aal2 quando já existe TOTP verificado. */
   nivelPossivel: NivelDeAcesso | null;
+  /** Conta criada por convite que ainda não definiu senha (metadado senha_definida = false). */
+  senhaPendente?: boolean;
+  /** Tem papel de profissional numa academia sem o cadastro com CREF (M1-03). */
+  crefPendente?: boolean;
 }
 
 export function precisaSegundoFator(papeis: readonly string[]): boolean {
@@ -33,11 +39,16 @@ export function precisaSegundoFator(papeis: readonly string[]): boolean {
 export function etapaDoAcesso(estado: EstadoDoAcesso): Etapa {
   if (estado.carregando) return 'carregando';
   if (!estado.temSessao) return 'entrar';
-  if (estado.nivelAtual === 'aal2') return 'liberado';
+  // Convite: primeiro a senha, depois o segundo fator, por fim o CREF.
+  if (estado.senhaPendente) return 'definir-senha';
 
-  const temTotpVerificado = estado.nivelPossivel === 'aal2';
-  if (temTotpVerificado) return 'confirmar-segundo-fator';
-  if (precisaSegundoFator(estado.papeis)) return 'configurar-segundo-fator';
+  if (estado.nivelAtual !== 'aal2') {
+    const temTotpVerificado = estado.nivelPossivel === 'aal2';
+    if (temTotpVerificado) return 'confirmar-segundo-fator';
+    if (precisaSegundoFator(estado.papeis)) return 'configurar-segundo-fator';
+  }
+  // O cadastro do profissional só grava com segundo fator (regra do banco).
+  if (estado.crefPendente) return 'completar-cadastro';
   return 'liberado';
 }
 
@@ -53,6 +64,10 @@ export function rotaDaEtapa(etapa: Etapa): string {
       return '/segundo-fator/configurar';
     case 'confirmar-segundo-fator':
       return '/segundo-fator/codigo';
+    case 'definir-senha':
+      return '/conta/senha';
+    case 'completar-cadastro':
+      return '/conta/cref';
   }
 }
 

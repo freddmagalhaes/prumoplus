@@ -59,6 +59,7 @@ export default function PainelDaAcademia() {
       ) : null}
       <Paragrafo>{t.gerenciar}</Paragrafo>
       <ItemDeLista titulo={t.unidades} descricao={t.unidadesDescricao} onPress={() => router.push('/admin/unidades')} />
+      <ItemDeLista titulo={t.equipe} descricao={t.equipeDescricao} onPress={() => router.push('/admin/equipe')} />
       <Paragrafo secundario>{t.emBreve}</Paragrafo>
       <Botao titulo={t.voltarInicio} variante="secundario" onPress={() => router.replace('/')} />
     </Tela>
