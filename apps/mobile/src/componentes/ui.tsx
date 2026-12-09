@@ -10,11 +10,12 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  useColorScheme,
   View,
   type TextInputProps,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { useTema } from '@/tema/ProvedorDeTema';
 
 export const cores = {
   acao: '#C2410C',
@@ -30,7 +31,7 @@ export const cores = {
 // Cores que mudam no modo escuro. No escuro, o índigo de foco vira um índigo
 // claro (#A5B4FC), para manter o contraste do WCAG 2.2 AA sobre fundo escuro.
 export function usePaleta() {
-  const escuro = useColorScheme() === 'dark';
+  const escuro = useTema().esquema === 'dark';
   return {
     escuro,
     foco: escuro ? '#A5B4FC' : cores.foco,

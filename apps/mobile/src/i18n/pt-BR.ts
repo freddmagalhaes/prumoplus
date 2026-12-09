@@ -56,6 +56,12 @@ export const ptBR = {
       responsavel: 'Responsável',
     } as Record<string, string>,
   },
+  tema: {
+    titulo: 'Tema',
+    sistema: 'Igual ao celular',
+    claro: 'Claro',
+    escuro: 'Escuro',
+  },
   sincronizacao: {
     titulo: 'Teste de sincronização',
     explicacao:
