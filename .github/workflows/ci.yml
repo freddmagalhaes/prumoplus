@@ -61,6 +61,13 @@ jobs:
       - name: Build web
         run: pnpm build
 
+      # Tipos das funções do servidor (Deno), numa cópia para não alterar o repositório.
+      - name: Tipos das funções do servidor
+        run: |
+          cp -r supabase/functions /tmp/funcoes
+          echo '{"nodeModulesDir":"auto"}' > /tmp/funcoes/deno.json
+          cd /tmp/funcoes && npx -y deno@2.9.9 check */index.ts
+
   banco:
     name: Banco de dados
     runs-on: ubuntu-latest
