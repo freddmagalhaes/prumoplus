@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://unpkg.com/@powersync/service-schema@latest/json-schema/powersync-config.json
+# Configuração do PowerSync da PrumoPlus. Valores com !env vêm do .env da VPS.
+
+telemetry:
+  # Não envia métricas de uso à PowerSync.
+  disable_telemetry_sharing: true
+
+# Origem: banco da PrumoPlus no Supabase, pela conexão direta (não o pooler),
+# com o papel powersync_role (só leitura, criado na migração do lote 7).
+replication:
+  connections:
+    - type: postgresql
+      uri: !env PS_DATA_SOURCE_URI
+      sslmode: verify-full
+
+# Armazenamento dos dados preparados para os aparelhos.
+storage:
+  type: postgresql
+  uri: !env PS_STORAGE_SOURCE_URI
+  sslmode: disable # rede interna do Docker
+
+port: !env PS_PORT
+
+sync_config:
+  path: sync-config.yaml
+
+# Aceita os tokens do Supabase Auth. Com as chaves assimétricas do Supabase,
+# o PowerSync busca as chaves públicas no JWKS do projeto e exige o público
+# "authenticated".
+client_auth:
+  supabase: true

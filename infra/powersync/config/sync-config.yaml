@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://unpkg.com/@powersync/service-sync-rules@latest/schema/sync_rules.json
+# O que cada aparelho recebe. Cada linha que sai do banco precisa de filtro pelo
+# usuário do token; as regras de acesso (RLS) do Supabase não valem aqui.
+# Mudanças neste arquivo exigem reiniciar o serviço.
+
+config:
+  edition: 3
+
+streams:
+  sincronizacao_teste:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM sincronizacao_teste WHERE usuario_id = auth.user_id()

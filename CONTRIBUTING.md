@@ -58,6 +58,7 @@ O e-mail padrão do Supabase envia poucas mensagens por hora; para produção, c
 - `packages/calc`: cálculos e protocolos. Só recebe código de protocolos aprovados no catálogo.
 - `packages/types`: tipos compartilhados.
 - `supabase/migrations`: migrações do banco, uma por lote, com RLS em todas as tabelas.
+- `infra/powersync`: PowerSync autohospedado na VPS (sincronização offline); ver o README da pasta.
 - `supabase/dev`: scripts manuais só para o projeto de desenvolvimento.
 - `supabase/tests`: testes de banco; `00_supabase_stub.sql` imita o mínimo do Supabase para rodar num PostgreSQL comum.
 - `docs/especificacao`: entregáveis aprovados.
