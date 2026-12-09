@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { configuracaoPresente, supabase } from '@/lib/supabase';
+import { desconectarEApagar } from '@/sync/banco';
 
 import { etapaDoAcesso, type Etapa, type NivelDeAcesso } from './etapa';
 
@@ -106,6 +107,8 @@ export function ProvedorDeAcesso({ children }: { children: ReactNode }) {
   }, [aplicarDetalhes]);
 
   const sair = useCallback(async () => {
+    // Apaga os dados locais antes de encerrar a sessão; se falhar, sai mesmo assim.
+    await desconectarEApagar().catch(() => undefined);
     await supabase().auth.signOut();
   }, []);
 
