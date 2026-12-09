@@ -1,0 +1,62 @@
+# PowerSync (edição aberta, autohospedada) da PrumoPlus na VPS.
+# - powersync: serviço de sincronização; só escuta em 127.0.0.1, o nginx da VPS
+#   publica em HTTPS.
+# - armazenamento: Postgres próprio do PowerSync (dados preparados para os
+#   aparelhos). Não é o banco da PrumoPlus, que fica no Supabase.
+# A rede tem IPv6 porque a conexão direta do Supabase só existe em IPv6.
+# Segredos ficam em .env (ver .env.example), nunca no repositório.
+
+name: prumoplus-powersync
+
+services:
+  armazenamento:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: powersync_armazenamento
+      POSTGRES_DB: powersync_armazenamento
+      POSTGRES_PASSWORD: ${PS_ARMAZENAMENTO_SENHA:?defina PS_ARMAZENAMENTO_SENHA no .env}
+    volumes:
+      - armazenamento:/var/lib/postgresql/data
+    networks: [powersync]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U powersync_armazenamento -d powersync_armazenamento"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  powersync:
+    image: journeyapps/powersync-service:1.26.1
+    restart: unless-stopped
+    command: ["start", "-r", "unified"]
+    depends_on:
+      armazenamento:
+        condition: service_healthy
+    environment:
+      POWERSYNC_CONFIG_PATH: /config/service.yaml
+      # Cerca de 80% da memória reservada ao serviço (ver deploy.resources).
+      NODE_OPTIONS: --max-old-space-size=1200
+      PS_PORT: "8080"
+      PS_DATA_SOURCE_URI: ${PS_DATA_SOURCE_URI:?defina PS_DATA_SOURCE_URI no .env}
+      PS_STORAGE_SOURCE_URI: postgresql://powersync_armazenamento:${PS_ARMAZENAMENTO_SENHA}@armazenamento:5432/powersync_armazenamento
+    volumes:
+      - ./config:/config:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [powersync]
+    deploy:
+      resources:
+        limits:
+          memory: 1536m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8080/probes/liveness').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 2s
+      retries: 15
+
+networks:
+  powersync:
+    enable_ipv6: true
+
+volumes:
+  armazenamento:
