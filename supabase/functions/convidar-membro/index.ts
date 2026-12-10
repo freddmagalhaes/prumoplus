@@ -127,10 +127,26 @@ Deno.serve(async (req) => {
       .in('papel', ['administrador', 'profissional', 'autonomo']);
     if (!papeis || papeis.length === 0) return resposta(req, 404, { erro: 'sem_convite' });
     const { data: conta } = await admin.auth.admin.getUserById(usuarioId);
-    if (conta.user?.email_confirmed_at) return resposta(req, 409, { erro: 'ja_aceitou' });
-    // O Supabase reenvia o convite a uma conta ainda não confirmada.
-    const { error } = await enviarConvite();
-    if (error) return falhaNoEnvio(error);
+    if (!conta.user) return resposta(req, 404, { erro: 'sem_convite' });
+
+    if (!conta.user.email_confirmed_at) {
+      // Conta ainda não confirmada: o Supabase reenvia o convite.
+      const { error } = await enviarConvite();
+      if (error) return falhaNoEnvio(error);
+    } else if (conta.user.user_metadata?.senha_definida === false) {
+      // O link do convite foi aberto (e-mail confirmado), mas a senha nunca foi
+      // criada: manda um link de acesso; o app leva direto para "Crie sua senha".
+      const semSessao = createClient(URL_SUPABASE, CHAVE_PUBLICA, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const { error } = await semSessao.auth.signInWithOtp({
+        email: pedido.email,
+        options: { shouldCreateUser: false, emailRedirectTo: `${URL_DO_APP}/auth/retorno` },
+      });
+      if (error) return falhaNoEnvio(error);
+    } else {
+      return resposta(req, 409, { erro: 'ja_aceitou' });
+    }
     return resposta(req, 200, { usuarioId, convidado: true, reenviado: true, papeisCriados: 0 });
   }
 

@@ -1,5 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { alterarAtividadeDoMembro, ErroDeConvite, listarPapeisDaEquipe, reenviarConvite } from '@/admin/dados';
 import { agruparEquipe, type MembroDaEquipe } from '@/admin/equipe';
@@ -29,7 +30,7 @@ export default function Equipe() {
   const [erro, setErro] = useState<string | null>(null);
   const [confirmando, setConfirmando] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [retorno, setRetorno] = useState<{ usuarioId: string; tipo: 'sucesso' | 'erro'; texto: string } | null>(null);
 
   const carregar = useCallback(() => {
     if (!academiaId) return () => undefined;
@@ -49,13 +50,13 @@ export default function Equipe() {
     // Desativar pede um segundo toque; reativar não.
     if (membro.ativo && confirmando !== membro.usuarioId) return setConfirmando(membro.usuarioId);
     setConfirmando(null);
-    setErro(null);
+    setRetorno(null);
     setOcupado(membro.usuarioId);
     try {
       await alterarAtividadeDoMembro(academiaId, membro.usuarioId, !membro.ativo);
       carregar();
     } catch (e) {
-      setErro(mensagemDeErro(e));
+      setRetorno({ usuarioId: membro.usuarioId, tipo: 'erro', texto: mensagemDeErro(e) });
     } finally {
       setOcupado(null);
     }
@@ -63,15 +64,15 @@ export default function Equipe() {
 
   async function reenviar(membro: MembroDaEquipe) {
     if (!academiaId || !membro.email) return;
-    setErro(null);
-    setAviso(null);
+    setRetorno(null);
     setOcupado(`reenvio-${membro.usuarioId}`);
     try {
       await reenviarConvite(academiaId, membro.email);
-      setAviso(t.reenviado.replace('{email}', membro.email));
+      setRetorno({ usuarioId: membro.usuarioId, tipo: 'sucesso', texto: t.reenviado.replace('{email}', membro.email) });
     } catch (e) {
       const chave = e instanceof ErroDeConvite ? e.chave : 'conviteFalha';
-      setErro((t as Record<string, string>)[chave] ?? t.conviteFalha);
+      const texto = (t as Record<string, string>)[chave] ?? t.conviteFalha;
+      setRetorno({ usuarioId: membro.usuarioId, tipo: 'erro', texto });
     } finally {
       setOcupado(null);
     }
@@ -79,45 +80,52 @@ export default function Equipe() {
 
   if (!erro && !membros) return <Carregando texto={textos.app.carregando} />;
 
-  const outros = (membros ?? []).filter((m) => m.usuarioId !== sessao?.user.id);
+  const eu = sessao?.user.id;
+  const confirmandoNome = (membros ?? []).find((m) => m.usuarioId === confirmando)?.nome ?? '';
   return (
     <Tela titulo={t.equipe}>
-      {erro ? <Aviso tipo="erro">{erro}</Aviso> : null}
-      {aviso ? <Aviso tipo="sucesso">{aviso}</Aviso> : null}
       <Botao titulo={t.convidar} onPress={() => router.push('/admin/equipe/convidar')} />
+      {/* Cada pessoa com as próprias ações e o retorno logo abaixo do cartão. */}
       {(membros ?? []).map((m) => (
-        <Aviso key={m.usuarioId} tipo={m.ativo ? 'sucesso' : 'aviso'}>
-          {`${m.nome}${m.usuarioId === sessao?.user.id ? ` (${t.voce})` : ''}\n${m.email ?? ''}\n${descricao(m)}`}
-        </Aviso>
+        <View key={m.usuarioId} style={estilos.membro}>
+          <Aviso tipo={m.ativo ? 'sucesso' : 'aviso'}>
+            {`${m.nome}${m.usuarioId === eu ? ` (${t.voce})` : ''}\n${m.email ?? ''}\n${descricao(m)}`}
+          </Aviso>
+          {m.usuarioId !== eu ? (
+            <>
+              {m.ativo && m.aguardandoCref && m.email ? (
+                <Botao
+                  variante="secundario"
+                  titulo={t.reenviar}
+                  ocupado={ocupado === `reenvio-${m.usuarioId}`}
+                  onPress={() => reenviar(m)}
+                />
+              ) : null}
+              {confirmando === m.usuarioId ? (
+                <Aviso tipo="aviso">{t.confirmarDesativar.replace('{nome}', confirmandoNome)}</Aviso>
+              ) : null}
+              <Botao
+                variante="secundario"
+                titulo={m.ativo ? t.desativar : t.reativar}
+                ocupado={ocupado === m.usuarioId}
+                onPress={() => alternar(m)}
+              />
+            </>
+          ) : null}
+          {retorno?.usuarioId === m.usuarioId ? (
+            <Aviso tipo={retorno.tipo}>{retorno.texto}</Aviso>
+          ) : null}
+        </View>
       ))}
-      {outros.length === 0 ? <Paragrafo secundario>{t.nenhumMembro}</Paragrafo> : null}
-      {confirmando ? (
-        <Aviso tipo="aviso">
-          {t.confirmarDesativar.replace('{nome}', outros.find((m) => m.usuarioId === confirmando)?.nome ?? '')}
-        </Aviso>
+      {erro && !retorno ? <Aviso tipo="erro">{erro}</Aviso> : null}
+      {(membros ?? []).filter((m) => m.usuarioId !== eu).length === 0 ? (
+        <Paragrafo secundario>{t.nenhumMembro}</Paragrafo>
       ) : null}
-      {/* Reenvio para quem ainda não completou o primeiro acesso. */}
-      {outros
-        .filter((m) => m.ativo && m.aguardandoCref && m.email)
-        .map((m) => (
-          <Botao
-            key={`reenvio-${m.usuarioId}`}
-            variante="secundario"
-            titulo={t.reenviar.replace('{nome}', m.nome)}
-            ocupado={ocupado === `reenvio-${m.usuarioId}`}
-            onPress={() => reenviar(m)}
-          />
-        ))}
-      {outros.map((m) => (
-        <Botao
-          key={`acao-${m.usuarioId}`}
-          variante="secundario"
-          titulo={(m.ativo ? t.desativar : t.reativar).replace('{nome}', m.nome)}
-          ocupado={ocupado === m.usuarioId}
-          onPress={() => alternar(m)}
-        />
-      ))}
       <Botao titulo={t.voltarPainel} variante="secundario" onPress={() => router.replace('/admin')} />
     </Tela>
   );
 }
+
+const estilos = StyleSheet.create({
+  membro: { gap: 8 },
+});
