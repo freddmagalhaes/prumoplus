@@ -67,5 +67,7 @@ export function chaveDoErroDeConvite(erro: string | undefined, detalhes?: readon
   if (erro === 'segundo_fator' || erro === 'sessao_invalida' || erro === 'sem_sessao') return 'conviteSessao';
   if (erro === 'nao_administra' || erro === 'papel_recusado') return 'conviteSemPermissao';
   if (erro === 'muitos_envios') return 'conviteMuitosEnvios';
+  if (erro === 'ja_aceitou') return 'conviteJaAceito';
+  if (erro === 'sem_convite') return 'conviteSemConvite';
   return 'conviteFalha';
 }

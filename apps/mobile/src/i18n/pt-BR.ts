@@ -135,6 +135,10 @@ export const ptBR = {
     conviteSemPermissao: 'Sua conta não pode convidar para esta academia.',
     conviteMuitosEnvios: 'Muitos convites enviados agora. Aguarde alguns minutos.',
     conviteFalha: 'Não foi possível enviar o convite. Tente de novo.',
+    conviteJaAceito: 'Esta pessoa já aceitou o convite. Ela entra com o e-mail e a senha que criou.',
+    conviteSemConvite: 'Não há convite desta academia para este e-mail.',
+    reenviar: 'Reenviar convite para {nome}',
+    reenviado: 'Convite reenviado para {email}.',
   },
   tema: {
     titulo: 'Tema',
