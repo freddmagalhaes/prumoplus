@@ -10,6 +10,8 @@ export interface PedidoDeConvite {
   nome: string;
   papel: PapelConvidavel;
   unidades: string[];
+  /** Só reenviar o e-mail de um convite ainda não aceito; não cria papéis. */
+  apenasReenviar: boolean;
 }
 
 export type ErroDoConvite =
@@ -41,11 +43,14 @@ export function validarPedido(entrada: unknown): ResultadoDoPedido {
   const email = typeof e.email === 'string' ? e.email.trim().toLowerCase() : '';
   if (!EMAIL.test(email) || email.length > 254) erros.push('email_invalido');
 
+  const apenasReenviar = e.apenasReenviar === true;
+
+  // No reenvio, nome e papel já existem: só o e-mail e a academia importam.
   const nome = typeof e.nome === 'string' ? e.nome.trim().replace(/\s+/g, ' ') : '';
-  if (!nome) erros.push('nome_obrigatorio');
+  if (!apenasReenviar && !nome) erros.push('nome_obrigatorio');
   else if (nome.length > LIMITE_NOME) erros.push('nome_longo');
 
-  const papel = e.papel as PapelConvidavel;
+  const papel = (apenasReenviar && e.papel === undefined ? 'profissional' : e.papel) as PapelConvidavel;
   if (!(PAPEIS_CONVIDAVEIS as readonly unknown[]).includes(papel)) erros.push('papel_invalido');
 
   const bruto = Array.isArray(e.unidades) ? e.unidades : [];
@@ -54,7 +59,7 @@ export function validarPedido(entrada: unknown): ResultadoDoPedido {
   if (unidades.length > LIMITE_UNIDADES) erros.push('unidades_demais');
 
   if (erros.length > 0) return { valido: false, erros };
-  return { valido: true, pedido: { organizacaoId, email, nome, papel, unidades } };
+  return { valido: true, pedido: { organizacaoId, email, nome, papel, unidades, apenasReenviar } };
 }
 
 /**

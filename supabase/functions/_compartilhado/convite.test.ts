@@ -12,7 +12,14 @@ describe('validarPedido', () => {
   it('normaliza e-mail (minúsculas) e nome (espaços)', () => {
     expect(validarPedido(base)).toEqual({
       valido: true,
-      pedido: { organizacaoId: ORG, email: 'prof@exemplo.com', nome: 'Ana Souza', papel: 'profissional', unidades: [UNI] },
+      pedido: {
+        organizacaoId: ORG,
+        email: 'prof@exemplo.com',
+        nome: 'Ana Souza',
+        papel: 'profissional',
+        unidades: [UNI],
+        apenasReenviar: false,
+      },
     });
   });
 
@@ -33,6 +40,21 @@ describe('validarPedido', () => {
     });
   });
 
+  it('reenvio só precisa da academia e do e-mail', () => {
+    expect(validarPedido({ organizacaoId: ORG, email: 'a@b.co', apenasReenviar: true })).toEqual({
+      valido: true,
+      pedido: { organizacaoId: ORG, email: 'a@b.co', nome: '', papel: 'profissional', unidades: [], apenasReenviar: true },
+    });
+    expect(validarPedido({ organizacaoId: ORG, email: 'x', apenasReenviar: true })).toEqual({
+      valido: false,
+      erros: ['email_invalido'],
+    });
+  });
+
+  it('só true conta como reenvio', () => {
+    expect(validarPedido({ ...base, apenasReenviar: 'sim' })).toMatchObject({ pedido: { apenasReenviar: false } });
+  });
+
   it('nome longo e entrada que não é objeto', () => {
     expect(validarPedido({ ...base, nome: 'x'.repeat(121) })).toEqual({ valido: false, erros: ['nome_longo'] });
     expect(validarPedido(null)).toMatchObject({ valido: false });
@@ -40,7 +62,14 @@ describe('validarPedido', () => {
 });
 
 describe('papeisDoConvite', () => {
-  const pedido = { organizacaoId: ORG, email: 'a@b.co', nome: 'A', papel: 'profissional' as const, unidades: [UNI, UNI2] };
+  const pedido = {
+    organizacaoId: ORG,
+    email: 'a@b.co',
+    nome: 'A',
+    papel: 'profissional' as const,
+    unidades: [UNI, UNI2],
+    apenasReenviar: false,
+  };
 
   it('uma linha por unidade', () => {
     expect(papeisDoConvite(pedido, 'u1').map((p) => p.unidade_id)).toEqual([UNI, UNI2]);

@@ -103,17 +103,41 @@ Deno.serve(async (req) => {
     .maybeSingle();
   if (erroBusca) return resposta(req, 500, { erro: 'falha' });
 
-  let usuarioId = existente?.id as string | undefined;
-  let convidado = false;
-  if (!usuarioId) {
-    const { data, error } = await admin.auth.admin.inviteUserByEmail(pedido.email, {
-      data: { nome: pedido.nome, senha_definida: false },
+  const enviarConvite = () =>
+    admin.auth.admin.inviteUserByEmail(pedido.email, {
+      // No reenvio, o nome já está na conta e não é sobrescrito.
+      data: pedido.apenasReenviar ? { senha_definida: false } : { nome: pedido.nome, senha_definida: false },
       redirectTo: `${URL_DO_APP}/auth/retorno`,
     });
-    if (error || !data.user) {
-      const limite = (error as { status?: number } | null)?.status === 429;
-      return resposta(req, limite ? 429 : 502, { erro: limite ? 'muitos_envios' : 'falha_no_convite' });
-    }
+  const falhaNoEnvio = (error: unknown) => {
+    const limite = (error as { status?: number } | null)?.status === 429;
+    return resposta(req, limite ? 429 : 502, { erro: limite ? 'muitos_envios' : 'falha_no_convite' });
+  };
+
+  let usuarioId = existente?.id as string | undefined;
+
+  // Reenvio: só para quem já é da equipe desta academia e nunca aceitou o convite.
+  if (pedido.apenasReenviar) {
+    if (!usuarioId) return resposta(req, 404, { erro: 'sem_convite' });
+    const { data: papeis } = await comoUsuario
+      .from('papel_usuario')
+      .select('id')
+      .eq('usuario_id', usuarioId)
+      .eq('organizacao_id', pedido.organizacaoId)
+      .in('papel', ['administrador', 'profissional', 'autonomo']);
+    if (!papeis || papeis.length === 0) return resposta(req, 404, { erro: 'sem_convite' });
+    const { data: conta } = await admin.auth.admin.getUserById(usuarioId);
+    if (conta.user?.email_confirmed_at) return resposta(req, 409, { erro: 'ja_aceitou' });
+    // O Supabase reenvia o convite a uma conta ainda não confirmada.
+    const { error } = await enviarConvite();
+    if (error) return falhaNoEnvio(error);
+    return resposta(req, 200, { usuarioId, convidado: true, reenviado: true, papeisCriados: 0 });
+  }
+
+  let convidado = false;
+  if (!usuarioId) {
+    const { data, error } = await enviarConvite();
+    if (error || !data.user) return falhaNoEnvio(error);
     usuarioId = data.user.id;
     convidado = true;
   }

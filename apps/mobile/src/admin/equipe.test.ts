@@ -51,6 +51,8 @@ describe('chaveDoErroDeConvite', () => {
     expect(chaveDoErroDeConvite('segundo_fator')).toBe('conviteSessao');
     expect(chaveDoErroDeConvite('nao_administra')).toBe('conviteSemPermissao');
     expect(chaveDoErroDeConvite('muitos_envios')).toBe('conviteMuitosEnvios');
+    expect(chaveDoErroDeConvite('ja_aceitou')).toBe('conviteJaAceito');
+    expect(chaveDoErroDeConvite('sem_convite')).toBe('conviteSemConvite');
     expect(chaveDoErroDeConvite(undefined)).toBe('conviteFalha');
   });
 });

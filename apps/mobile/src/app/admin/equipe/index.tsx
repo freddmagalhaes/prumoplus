@@ -1,7 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import { alterarAtividadeDoMembro, listarPapeisDaEquipe } from '@/admin/dados';
+import { alterarAtividadeDoMembro, ErroDeConvite, listarPapeisDaEquipe, reenviarConvite } from '@/admin/dados';
 import { agruparEquipe, type MembroDaEquipe } from '@/admin/equipe';
 import { useAcademiaAdministrada } from '@/admin/useAcademia';
 import { mensagemDeErro } from '@/auth/erros';
@@ -29,6 +29,7 @@ export default function Equipe() {
   const [erro, setErro] = useState<string | null>(null);
   const [confirmando, setConfirmando] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
 
   const carregar = useCallback(() => {
     if (!academiaId) return () => undefined;
@@ -60,12 +61,29 @@ export default function Equipe() {
     }
   }
 
+  async function reenviar(membro: MembroDaEquipe) {
+    if (!academiaId || !membro.email) return;
+    setErro(null);
+    setAviso(null);
+    setOcupado(`reenvio-${membro.usuarioId}`);
+    try {
+      await reenviarConvite(academiaId, membro.email);
+      setAviso(t.reenviado.replace('{email}', membro.email));
+    } catch (e) {
+      const chave = e instanceof ErroDeConvite ? e.chave : 'conviteFalha';
+      setErro((t as Record<string, string>)[chave] ?? t.conviteFalha);
+    } finally {
+      setOcupado(null);
+    }
+  }
+
   if (!erro && !membros) return <Carregando texto={textos.app.carregando} />;
 
   const outros = (membros ?? []).filter((m) => m.usuarioId !== sessao?.user.id);
   return (
     <Tela titulo={t.equipe}>
       {erro ? <Aviso tipo="erro">{erro}</Aviso> : null}
+      {aviso ? <Aviso tipo="sucesso">{aviso}</Aviso> : null}
       <Botao titulo={t.convidar} onPress={() => router.push('/admin/equipe/convidar')} />
       {(membros ?? []).map((m) => (
         <Aviso key={m.usuarioId} tipo={m.ativo ? 'sucesso' : 'aviso'}>
@@ -78,6 +96,18 @@ export default function Equipe() {
           {t.confirmarDesativar.replace('{nome}', outros.find((m) => m.usuarioId === confirmando)?.nome ?? '')}
         </Aviso>
       ) : null}
+      {/* Reenvio para quem ainda não completou o primeiro acesso. */}
+      {outros
+        .filter((m) => m.ativo && m.aguardandoCref && m.email)
+        .map((m) => (
+          <Botao
+            key={`reenvio-${m.usuarioId}`}
+            variante="secundario"
+            titulo={t.reenviar.replace('{nome}', m.nome)}
+            ocupado={ocupado === `reenvio-${m.usuarioId}`}
+            onPress={() => reenviar(m)}
+          />
+        ))}
       {outros.map((m) => (
         <Botao
           key={`acao-${m.usuarioId}`}

@@ -151,6 +151,15 @@ export async function convidarMembro(pedido: {
   papel: 'profissional' | 'administrador';
   unidades: string[];
 }): Promise<{ convidado: boolean }> {
+  return chamarConvite(pedido);
+}
+
+/** Reenvia o e-mail de um convite ainda não aceito (não cria papéis). */
+export async function reenviarConvite(organizacaoId: string, email: string): Promise<void> {
+  await chamarConvite({ organizacaoId, email, apenasReenviar: true });
+}
+
+async function chamarConvite(pedido: Record<string, unknown>): Promise<{ convidado: boolean }> {
   const { data, error } = await supabase().functions.invoke('convidar-membro', { body: pedido });
   if (error) {
     let corpo: { erro?: string; detalhes?: string[] } = {};
