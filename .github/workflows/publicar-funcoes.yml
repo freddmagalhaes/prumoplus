@@ -47,3 +47,6 @@ jobs:
 
       - name: Publicar convidar-membro
         run: supabase functions deploy convidar-membro --project-ref "$PROJETO" --no-verify-jwt --yes
+
+      - name: Publicar liberar-aluno
+        run: supabase functions deploy liberar-aluno --project-ref "$PROJETO" --no-verify-jwt --yes

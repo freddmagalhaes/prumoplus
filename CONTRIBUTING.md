@@ -57,6 +57,7 @@ O e-mail padrão do Supabase envia poucas mensagens por hora; para produção, c
 As funções ficam em `supabase/functions` e são publicadas no projeto de desenvolvimento pela ação **Publicar funções no Supabase**, quando mudam no `main`. Cada função confere o token do usuário no próprio código (`getClaims`, chaves assimétricas) e exige o segundo fator quando grava algo da equipe; por isso são publicadas com `--no-verify-jwt`. A chave secreta do Supabase só é usada dentro da função, para o que o banco não permite ao usuário (criar conta e enviar convite).
 
 - `convidar-membro`: o administrador convida profissional ou administrador por e-mail. Cria a conta no Supabase Auth (com convite) só se o e-mail ainda não existir e grava os papéis com o token do próprio administrador, valendo RLS e auditoria.
+- `liberar-aluno`: o administrador ou o profissional que atende libera o acesso do aluno adulto ao app (M1-09). Acha a conta pelo e-mail ou envia convite, e grava a liberação pela função do banco `liberar_acesso_do_aluno` com o token de quem libera. Também reenvia o convite que o aluno ainda não abriu. Revogar não passa pelo servidor: o app chama `revogar_acesso_do_aluno` direto.
 - Regras puras em `supabase/functions/_compartilhado`, testadas pelo vitest do app; os tipos das funções são conferidos com o Deno no CI.
 
 E-mail de convite: em **Authentication → Emails → Invite user**, troque o link para `{{ .SiteURL }}/auth/retorno?token_hash={{ .TokenHash }}&type=invite`, assim o link não carrega tokens no endereço.

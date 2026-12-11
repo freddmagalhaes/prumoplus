@@ -8,54 +8,25 @@
 // - os papéis são gravados com o token do usuário, então as regras de acesso
 //   e a auditoria do banco valem com o autor real.
 // A chave secreta só é usada para criar a conta e enviar o e-mail de convite.
-import { createClient } from 'npm:@supabase/supabase-js@2';
-
+import { decidirReenvio } from '../_compartilhado/acesso.ts';
 import { papeisDoConvite, validarPedido } from '../_compartilhado/convite.ts';
-
-const URL_SUPABASE = Deno.env.get('SUPABASE_URL')!;
-const CHAVE_PUBLICA = chave('SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY');
-const CHAVE_SECRETA = chave('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY');
-const URL_DO_APP = Deno.env.get('PRUMOPLUS_APP_URL') ?? 'https://app.prumoplus.com.br';
-const ORIGENS = (Deno.env.get('PRUMOPLUS_ORIGENS') ?? URL_DO_APP).split(',').map((o) => o.trim());
-
-function chave(nova: string, antiga: string): string {
-  const json = Deno.env.get(nova);
-  if (json) return JSON.parse(json).default;
-  return Deno.env.get(antiga)!;
-}
-
-function cabecalhos(req: Request): Record<string, string> {
-  const origem = req.headers.get('Origin') ?? '';
-  // Navegador: só as origens do app. Celular não manda Origin.
-  const permitida = ORIGENS.includes(origem) || /^https:\/\/prumoplus-mobile-[a-z0-9-]+\.vercel\.app$/.test(origem);
-  return {
-    'Access-Control-Allow-Origin': permitida ? origem : URL_DO_APP,
-    'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    Vary: 'Origin',
-    'Content-Type': 'application/json',
-  };
-}
-
-function resposta(req: Request, status: number, corpo: unknown): Response {
-  return new Response(JSON.stringify(corpo), { status, headers: cabecalhos(req) });
-}
+import {
+  clienteAdministrativo,
+  conferirSessaoDaEquipe,
+  enviarLinkDeAcesso,
+  falhaNoEnvio,
+  preflight,
+  resposta,
+  URL_DO_APP,
+} from '../_compartilhado/servidor.ts';
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cabecalhos(req) });
+  if (req.method === 'OPTIONS') return preflight(req);
   if (req.method !== 'POST') return resposta(req, 405, { erro: 'metodo' });
 
-  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
-  if (!token) return resposta(req, 401, { erro: 'sem_sessao' });
-
-  const comoUsuario = createClient(URL_SUPABASE, CHAVE_PUBLICA, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  const { data: verificado, error: erroToken } = await comoUsuario.auth.getClaims(token);
-  if (erroToken || !verificado?.claims?.sub) return resposta(req, 401, { erro: 'sessao_invalida' });
-  if (verificado.claims.aal !== 'aal2') return resposta(req, 403, { erro: 'segundo_fator' });
+  const sessao = await conferirSessaoDaEquipe(req);
+  if (!sessao.ok) return sessao.resposta;
+  const comoUsuario = sessao.cliente;
 
   let corpo: unknown;
   try {
@@ -71,7 +42,7 @@ Deno.serve(async (req) => {
   const { data: papeisDoAutor, error: erroPapel } = await comoUsuario
     .from('papel_usuario')
     .select('id')
-    .eq('usuario_id', verificado.claims.sub)
+    .eq('usuario_id', sessao.usuarioId)
     .eq('organizacao_id', pedido.organizacaoId)
     .eq('ativo', true)
     .in('papel', ['administrador', 'autonomo']);
@@ -91,9 +62,7 @@ Deno.serve(async (req) => {
     }
   }
 
-  const admin = createClient(URL_SUPABASE, CHAVE_SECRETA, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const admin = clienteAdministrativo();
 
   // Conta já existe? (o cadastro em public.usuario acompanha o e-mail do Auth)
   const { data: existente, error: erroBusca } = await admin
@@ -109,10 +78,6 @@ Deno.serve(async (req) => {
       data: pedido.apenasReenviar ? { senha_definida: false } : { nome: pedido.nome, senha_definida: false },
       redirectTo: `${URL_DO_APP}/auth/retorno`,
     });
-  const falhaNoEnvio = (error: unknown) => {
-    const limite = (error as { status?: number } | null)?.status === 429;
-    return resposta(req, limite ? 429 : 502, { erro: limite ? 'muitos_envios' : 'falha_no_convite' });
-  };
 
   let usuarioId = existente?.id as string | undefined;
 
@@ -127,25 +92,22 @@ Deno.serve(async (req) => {
       .in('papel', ['administrador', 'profissional', 'autonomo']);
     if (!papeis || papeis.length === 0) return resposta(req, 404, { erro: 'sem_convite' });
     const { data: conta } = await admin.auth.admin.getUserById(usuarioId);
-    if (!conta.user) return resposta(req, 404, { erro: 'sem_convite' });
 
-    if (!conta.user.email_confirmed_at) {
-      // Conta ainda não confirmada: o Supabase reenvia o convite.
-      const { error } = await enviarConvite();
-      if (error) return falhaNoEnvio(error);
-    } else if (conta.user.user_metadata?.senha_definida === false) {
-      // O link do convite foi aberto (e-mail confirmado), mas a senha nunca foi
-      // criada: manda um link de acesso; o app leva direto para "Crie sua senha".
-      const semSessao = createClient(URL_SUPABASE, CHAVE_PUBLICA, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      });
-      const { error } = await semSessao.auth.signInWithOtp({
-        email: pedido.email,
-        options: { shouldCreateUser: false, emailRedirectTo: `${URL_DO_APP}/auth/retorno` },
-      });
-      if (error) return falhaNoEnvio(error);
-    } else {
-      return resposta(req, 409, { erro: 'ja_aceitou' });
+    switch (decidirReenvio(conta.user)) {
+      case 'sem_conta':
+        return resposta(req, 404, { erro: 'sem_convite' });
+      case 'ja_aceitou':
+        return resposta(req, 409, { erro: 'ja_aceitou' });
+      case 'convite': {
+        const { error } = await enviarConvite();
+        if (error) return falhaNoEnvio(req, error);
+        break;
+      }
+      case 'link': {
+        const { error } = await enviarLinkDeAcesso(pedido.email);
+        if (error) return falhaNoEnvio(req, error);
+        break;
+      }
     }
     return resposta(req, 200, { usuarioId, convidado: true, reenviado: true, papeisCriados: 0 });
   }
@@ -153,7 +115,7 @@ Deno.serve(async (req) => {
   let convidado = false;
   if (!usuarioId) {
     const { data, error } = await enviarConvite();
-    if (error || !data.user) return falhaNoEnvio(error);
+    if (error || !data.user) return falhaNoEnvio(req, error);
     usuarioId = data.user.id;
     convidado = true;
   }

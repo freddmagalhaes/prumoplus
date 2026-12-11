@@ -54,7 +54,7 @@ insert into public.aluno (id, organizacao_id, usuario_id, nome, data_nascimento,
   ('3c000000-0000-0000-0000-000000000001', '0c000000-0000-0000-0000-000000000000', 'c0000000-0000-0000-0000-000000000003',
    'Aluno adulto', current_date - interval '30 years', '0000-0000'),
   ('3c000000-0000-0000-0000-000000000002', '0c000000-0000-0000-0000-000000000000', null,
-   'Aluno menor', current_date - interval '12 years', null);
+   'Aluno menor', current_date - interval '12 years', '0000-0000');
 insert into public.vinculo (organizacao_id, aluno_id, unidade_id, profissional_id) values
   ('0c000000-0000-0000-0000-000000000000', '3c000000-0000-0000-0000-000000000001', '1c000000-0000-0000-0000-000000000000', '2c000000-0000-0000-0000-000000000001'),
   ('0c000000-0000-0000-0000-000000000000', '3c000000-0000-0000-0000-000000000002', '1c000000-0000-0000-0000-000000000000', '2c000000-0000-0000-0000-000000000001');
@@ -66,8 +66,8 @@ insert into public.responsavel_legal (id, organizacao_id, aluno_id, usuario_id, 
 do $$
 begin
   begin
-    insert into public.aluno (organizacao_id, nome, data_nascimento)
-    values ('0c000000-0000-0000-0000-000000000000', 'Criança', current_date - interval '5 years');
+    insert into public.aluno (organizacao_id, nome, data_nascimento, telefone)
+    values ('0c000000-0000-0000-0000-000000000000', 'Criança', current_date - interval '5 years', '0000-0000');
     raise exception 'FALHOU: menor de 6 anos cadastrado';
   exception when check_violation then null;
   end;
