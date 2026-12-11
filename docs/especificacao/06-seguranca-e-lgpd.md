@@ -39,8 +39,8 @@ Todo profissional com papel ativo e CREF informado atende todos os alunos da aca
 | Profissional de saúde convidado | Link temporário criado pelo aluno, sem conta | Não se aplica |
 
 - Fluxo PKCE em todos os logins; login com Apple obrigatório no iOS quando houver login social.
-- Token de acesso de curta duração e refresh token com rotação; tela "Meus aparelhos" com revogação remota.
-- Desbloqueio por biometria.
+- Token de acesso de curta duração e refresh token com rotação; tela "Meus aparelhos" com revogação remota. Cada sessão do Supabase Auth vira um aparelho (`dispositivo.sessao_id`). Encerrar um aparelho bloqueia a sessão em todas as regras de acesso no próximo contato com o servidor, mesmo com o token ainda válido, apaga a sessão no Auth e, no aparelho, apaga os dados locais. A sincronização do PowerSync usa só o token e para quando ele expira.
+- Desbloqueio por biometria ou pelo código do aparelho, no celular e no tablet, depois de 1, 5 (padrão), 15 ou 30 minutos com o app fechado ou em segundo plano. Quem acabou de entrar não é bloqueado na hora. No navegador não há bloqueio, porque nenhum dado fica no computador.
 - Para depois: passkeys, quando saírem da fase beta no Supabase Auth. SAML fora do escopo.
 
 ## Proteção dos dados

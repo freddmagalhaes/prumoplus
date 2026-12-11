@@ -35,6 +35,12 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "O PrumoPlus usa o Face ID para desbloquear o app e proteger os dados dos alunos guardados no aparelho."
+        }
       ]
     ],
     "experiments": {

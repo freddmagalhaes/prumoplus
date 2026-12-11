@@ -104,6 +104,15 @@ export async function desconectarEApagar(): Promise<void> {
   await banco.disconnectAndClear();
 }
 
+/**
+ * Apaga os dados locais mesmo com o banco fechado: usado ao abrir o app sem
+ * sessão (saída forçada, aparelho encerrado em "Meus aparelhos").
+ */
+export async function apagarDadosLocais(): Promise<void> {
+  const aberto = await abrirBanco();
+  await aberto.disconnectAndClear();
+}
+
 export function bancoAberto(): PowerSyncDatabase | null {
   return banco;
 }
