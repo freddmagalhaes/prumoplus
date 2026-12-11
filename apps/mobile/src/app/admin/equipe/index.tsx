@@ -71,7 +71,7 @@ export default function Equipe() {
       setRetorno({ usuarioId: membro.usuarioId, tipo: 'sucesso', texto: t.reenviado.replace('{email}', membro.email) });
     } catch (e) {
       const chave = e instanceof ErroDeConvite ? e.chave : 'conviteFalha';
-      const texto = (t as Record<string, string>)[chave] ?? t.conviteFalha;
+      const texto = (t as unknown as Record<string, string>)[chave] ?? t.conviteFalha;
       setRetorno({ usuarioId: membro.usuarioId, tipo: 'erro', texto });
     } finally {
       setOcupado(null);

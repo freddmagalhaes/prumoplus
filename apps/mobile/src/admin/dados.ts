@@ -183,3 +183,49 @@ export async function alterarAtividadeDoMembro(organizacaoId: string, usuarioId:
   if (error) falhar(error);
   if (!data || data.length === 0) falhar({ code: '42501' });
 }
+
+// ---------- Marca nos laudos (M1-02) ----------
+
+export interface Marca {
+  logoPath: string | null;
+  cor: string | null;
+}
+
+export async function lerMarca(organizacaoId: string): Promise<Marca> {
+  const { data, error } = await supabase().from('organizacao').select('logo_path, cor_laudo').eq('id', organizacaoId).maybeSingle();
+  if (error) falhar(error);
+  return { logoPath: (data?.logo_path as string | null) ?? null, cor: (data?.cor_laudo as string | null) ?? null };
+}
+
+async function alterarOrganizacao(organizacaoId: string, campos: Record<string, unknown>): Promise<void> {
+  const { data, error } = await supabase()
+    .from('organizacao')
+    .update({ ...campos, atualizado_em: new Date().toISOString() })
+    .eq('id', organizacaoId)
+    .select('id');
+  if (error) falhar(error);
+  if (!data || data.length === 0) falhar({ code: '42501' });
+}
+
+/** Envia um arquivo novo (nunca sobrescreve) e passa a usá-lo nos próximos laudos. */
+export async function enviarLogo(organizacaoId: string, caminho: string, bytes: Uint8Array, mime: string): Promise<void> {
+  const { error } = await supabase().storage.from('marca').upload(caminho, bytes, { contentType: mime, upsert: false });
+  if (error) falhar(error);
+  await alterarOrganizacao(organizacaoId, { logo_path: caminho });
+}
+
+/** Os próximos laudos saem sem logo; o arquivo antigo fica para os laudos já publicados. */
+export async function removerLogo(organizacaoId: string): Promise<void> {
+  await alterarOrganizacao(organizacaoId, { logo_path: null });
+}
+
+export async function salvarCor(organizacaoId: string, cor: string | null): Promise<void> {
+  await alterarOrganizacao(organizacaoId, { cor_laudo: cor });
+}
+
+/** Endereço temporário (10 minutos) para mostrar o logo. */
+export async function enderecoDoLogo(caminho: string): Promise<string> {
+  const { data, error } = await supabase().storage.from('marca').createSignedUrl(caminho, 600);
+  if (error) falhar(error);
+  return data.signedUrl;
+}
