@@ -66,7 +66,7 @@ export default function ConvidarMembro() {
       setEscolhidas([]);
     } catch (e) {
       const chave = e instanceof ErroDeConvite ? e.chave : 'conviteFalha';
-      setErro((t as Record<string, string>)[chave] ?? t.conviteFalha);
+      setErro((t as unknown as Record<string, string>)[chave] ?? t.conviteFalha);
     } finally {
       setOcupado(false);
     }
