@@ -18,6 +18,8 @@ export interface Aluno {
   email: string | null;
   unidade: string | null;
   profissional: string | null;
+  /** Tem profissional responsável (o nome só aparece para quem pode ler). */
+  temResponsavel: boolean;
   acessoAberto: boolean;
   jaFoiLiberado: boolean;
   responsavel: { nome: string; parentesco: string } | null;
@@ -30,7 +32,7 @@ export interface Profissional {
 }
 
 const COLUNAS = `id, nome, nome_social, data_nascimento, sexo_equacoes, identidade_genero, telefone, email,
-  vinculo (situacao, unidade:unidade_id (nome), profissional:profissional_id (usuario:usuario_id (nome))),
+  vinculo (situacao, profissional_id, unidade:unidade_id (nome), profissional:profissional_id (usuario:usuario_id (nome))),
   acesso_do_aluno (revogado_em),
   responsavel_legal (nome, parentesco)`;
 
@@ -43,7 +45,7 @@ interface Linha {
   identidade_genero: string | null;
   telefone: string | null;
   email: string | null;
-  vinculo: { situacao: string; unidade: { nome: string } | null; profissional: { usuario: { nome: string } | null } | null }[];
+  vinculo: { situacao: string; profissional_id: string | null; unidade: { nome: string } | null; profissional: { usuario: { nome: string } | null } | null }[];
   acesso_do_aluno: { revogado_em: string | null }[];
   responsavel_legal: { nome: string; parentesco: string }[];
 }
@@ -62,6 +64,7 @@ function paraAluno(l: Linha): Aluno {
     email: l.email,
     unidade: vinculo?.unidade?.nome ?? null,
     profissional: vinculo?.profissional?.usuario?.nome ?? null,
+    temResponsavel: Boolean(vinculo?.profissional_id),
     acessoAberto: acessos.some((a) => a.revogado_em === null),
     jaFoiLiberado: acessos.length > 0,
     responsavel: l.responsavel_legal?.[0] ?? null,
@@ -84,7 +87,7 @@ export async function lerAluno(id: string): Promise<Aluno | null> {
   return data ? paraAluno(data as unknown as Linha) : null;
 }
 
-/** Profissionais com acesso ativo na academia, para quem administra escolher. */
+/** Profissionais com acesso ativo na academia (quem não administra vê só o próprio). */
 export async function listarProfissionais(organizacaoId: string): Promise<Profissional[]> {
   const [cadastros, papeis] = await Promise.all([
     supabase().from('profissional').select('id, usuario_id, usuario:usuario_id (nome)').eq('organizacao_id', organizacaoId),

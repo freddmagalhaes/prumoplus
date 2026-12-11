@@ -46,7 +46,6 @@ export type ErroDoCadastro =
   | 'emailInvalido'
   | 'telefoneInvalido'
   | 'unidadeObrigatoria'
-  | 'profissionalObrigatorio'
   | 'responsavelObrigatorio';
 
 /** Dados prontos para a função cadastrar_aluno do banco. */
@@ -121,7 +120,6 @@ export function eMenor(nascimentoDigitado: string, hoje: string): boolean {
 export function validarCadastro(
   f: FormularioDoAluno,
   hoje: string,
-  opcoes: { escolheProfissional: boolean },
 ): { valido: true; dados: DadosDoAluno } | { valido: false; erros: ErroDoCadastro[] } {
   const erros: ErroDoCadastro[] = [];
 
@@ -145,7 +143,6 @@ export function validarCadastro(
   if (f.telefone.trim() && !telefone) erros.push('telefoneInvalido');
 
   if (!f.unidadeId) erros.push('unidadeObrigatoria');
-  if (opcoes.escolheProfissional && !f.profissionalId) erros.push('profissionalObrigatorio');
 
   const menor = nascimento !== null && idade(nascimento, hoje) < MAIORIDADE;
   const responsavelNome = limpar(f.responsavelNome);
@@ -164,7 +161,8 @@ export function validarCadastro(
       telefone,
       email: email || null,
       unidadeId: f.unidadeId,
-      profissionalId: opcoes.escolheProfissional ? f.profissionalId : null,
+      // Opcional: sem responsável, todos os profissionais da academia atendem.
+      profissionalId: f.profissionalId || null,
       responsavelNome: menor ? responsavelNome : null,
       responsavelParentesco: menor ? responsavelParentesco : null,
     },

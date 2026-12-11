@@ -47,7 +47,7 @@ insert into auth.users (id) values
   ('70000000-0000-0000-0000-000000000001'), -- administrador da academia J
   ('70000000-0000-0000-0000-000000000002'), -- profissional que atende
   ('70000000-0000-0000-0000-000000000003'), -- aluno
-  ('70000000-0000-0000-0000-000000000004'); -- outro profissional
+  ('70000000-0000-0000-0000-000000000004'); -- outro profissional, desativado
 insert into public.usuario (id, nome) select id, 'Usuário de teste' from auth.users where id::text like '7%'
   on conflict (id) do update set nome = excluded.nome;
 insert into public.organizacao (id, nome, tipo) values ('07000000-0000-0000-0000-000000000000', 'Academia J', 'academia');
@@ -61,6 +61,9 @@ insert into public.papel_usuario (organizacao_id, usuario_id, papel) values
 insert into public.profissional (id, organizacao_id, usuario_id, cref_numero, cref_regiao) values
   ('27000000-0000-0000-0000-000000000001', '07000000-0000-0000-0000-000000000000', '70000000-0000-0000-0000-000000000002', '000006', 'G-XX'),
   ('27000000-0000-0000-0000-000000000002', '07000000-0000-0000-0000-000000000000', '70000000-0000-0000-0000-000000000004', '000007', 'G-XX');
+-- Desde 11/12/2026 todo profissional ativo da academia atende todos os alunos;
+-- o "outro profissional" destes testes fica com o papel desativado.
+update public.papel_usuario set ativo = false where usuario_id = '70000000-0000-0000-0000-000000000004';
 insert into public.aluno (id, organizacao_id, usuario_id, nome, data_nascimento, telefone) values
   ('37000000-0000-0000-0000-000000000001', '07000000-0000-0000-0000-000000000000', '70000000-0000-0000-0000-000000000003', 'Aluno J', '1990-01-01', '0000-0000');
 insert into public.vinculo (organizacao_id, aluno_id, unidade_id, profissional_id) values
@@ -157,14 +160,14 @@ begin
 end;
 $$;
 
--- 4. Outro profissional não vê nem monta ficha para aluno que não atende
+-- 4. Profissional desativado não vê nem monta ficha
 select pg_temp.entrar('70000000-0000-0000-0000-000000000004');
 do $$
 begin
-  assert (select count(*) from public.ficha) = 0, 'outro profissional não vê a ficha';
+  assert (select count(*) from public.ficha) = 0, 'profissional desativado não vê a ficha';
   perform pg_temp.espera_erro($q$insert into public.ficha (organizacao_id, aluno_id, profissional_id, validade_semanas)
     values ('07000000-0000-0000-0000-000000000000', '37000000-0000-0000-0000-000000000001', '27000000-0000-0000-0000-000000000002', 4)$q$,
-    '42501', 'outro profissional criou ficha');
+    '42501', 'profissional desativado criou ficha');
 end;
 $$;
 select pg_temp.sair();
@@ -263,7 +266,7 @@ select pg_temp.sair();
 select pg_temp.entrar('70000000-0000-0000-0000-000000000004');
 do $$
 begin
-  assert (select count(*) from public.anexo) = 0, 'outro profissional não vê o anexo do aluno';
+  assert (select count(*) from public.anexo) = 0, 'profissional desativado não vê o anexo do aluno';
 end;
 $$;
 select pg_temp.sair();

@@ -40,7 +40,7 @@ $$;
 insert into auth.users (id) values
   ('f0000000-0000-0000-0000-000000000001'), -- administrador da academia F
   ('f0000000-0000-0000-0000-000000000002'), -- profissional que atende
-  ('f0000000-0000-0000-0000-000000000003'), -- outro profissional, sem vínculo
+  ('f0000000-0000-0000-0000-000000000003'), -- outro profissional, desativado
   ('f0000000-0000-0000-0000-000000000004'), -- aluno
   ('90000000-0000-0000-0000-000000000001'); -- administrador da academia G
 insert into public.usuario (id, nome) select id, 'Usuário de teste' from auth.users
@@ -62,6 +62,9 @@ insert into public.papel_usuario (organizacao_id, usuario_id, papel) values
 insert into public.profissional (id, organizacao_id, usuario_id, cref_numero, cref_regiao) values
   ('2f000000-0000-0000-0000-000000000001', '0f000000-0000-0000-0000-000000000000', 'f0000000-0000-0000-0000-000000000002', '000003', 'G-XX'),
   ('2f000000-0000-0000-0000-000000000002', '0f000000-0000-0000-0000-000000000000', 'f0000000-0000-0000-0000-000000000003', '000004', 'G-XX');
+-- Desde 11/12/2026 todo profissional ativo da academia atende todos os alunos;
+-- o "outro profissional" destes testes fica com o papel desativado.
+update public.papel_usuario set ativo = false where usuario_id = 'f0000000-0000-0000-0000-000000000003';
 insert into public.aluno (id, organizacao_id, usuario_id, nome, data_nascimento, telefone) values
   ('3f000000-0000-0000-0000-000000000001', '0f000000-0000-0000-0000-000000000000',
    'f0000000-0000-0000-0000-000000000004', 'Aluno F', '1990-01-01', '0000-0000');
@@ -96,15 +99,15 @@ end;
 $$;
 select pg_temp.sair();
 
--- 2. Profissional sem vínculo não vê nem grava; academia G não vê nada
+-- 2. Profissional desativado não vê nem grava; academia G não vê nada
 select pg_temp.entrar('f0000000-0000-0000-0000-000000000003');
 do $$
 begin
-  assert (select count(*) from public.avaliacao) = 0, 'profissional sem vínculo não vê avaliação';
-  assert (select count(*) from public.medida) = 0, 'profissional sem vínculo não vê medidas';
+  assert (select count(*) from public.avaliacao) = 0, 'profissional desativado não vê avaliação';
+  assert (select count(*) from public.medida) = 0, 'profissional desativado não vê medidas';
   perform pg_temp.espera_erro($q$insert into public.medida (organizacao_id, teste_aplicado_id, variavel, valor, unidade)
     values ('0f000000-0000-0000-0000-000000000000', 'bf000000-0000-0000-0000-000000000001', 'dobra_abdominal', 1, 'mm')$q$,
-    '42501', 'profissional sem vínculo gravou medida');
+    '42501', 'profissional desativado gravou medida');
 end;
 $$;
 select pg_temp.sair();
