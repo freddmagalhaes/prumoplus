@@ -8,7 +8,7 @@ Cada perfil vê só o necessário para o seu papel. O banco aplica estas regras 
 
 Legenda: **L** lê · **C** cria · **E** edita · **—** sem acesso · **AE** só com acesso excepcional (justificativa, liberação do profissional e consentimento do aluno, até 24 h).
 
-| Recurso | Administrador | Profissional (vínculo ativo) | Aluno (o próprio) | Responsável legal | Profissional de saúde convidado | Equipe PrumoPlus (suporte) |
+| Recurso | Administrador | Profissional (ativo na academia) | Aluno (o próprio) | Responsável legal | Profissional de saúde convidado | Equipe PrumoPlus (suporte) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Cadastro do aluno (nome, contato) | L C E | L C E | L E (contato) | L E (contato do menor) | — | L (auditado) |
 | Anamnese e histórico clínico | AE | L C E | L C (antes da validação) | L C | — | L (auditado) |
@@ -28,7 +28,7 @@ Legenda: **L** lê · **C** cria · **E** edita · **—** sem acesso · **AE** 
 | Auditoria | L (da academia) | — | — | — | — | L |
 | Exportação dos dados do aluno | AE | L C | L C | L C | — | — |
 
-O profissional autônomo tem as colunas de administrador e profissional juntas. A equipe PrumoPlus lê os dados para dar suporte e investigar erros, sem pedir autorização à academia nem avisar o aluno; só leitura, por usuários nomeados com segundo fator, e cada acesso fica na auditoria com o motivo.
+Todo profissional com papel ativo e CREF informado atende todos os alunos da academia; o profissional responsável pelo aluno é opcional e serve só de referência (decisão de 11/12/2026). O profissional autônomo tem as colunas de administrador e profissional juntas. A equipe PrumoPlus lê os dados para dar suporte e investigar erros, sem pedir autorização à academia nem avisar o aluno; só leitura, por usuários nomeados com segundo fator, e cada acesso fica na auditoria com o motivo.
 
 ## Autenticação e sessões
 
@@ -104,7 +104,7 @@ Incidente que possa causar risco ou dano relevante aos titulares é comunicado �
 | Quando | O que roda | Bloqueia o merge |
 | --- | --- | --- |
 | Todo PR | SAST e SCA | Sim, em achado alto ou crítico |
-| Todo PR que mexe no banco | Teste de isolamento entre academias e entre alunos sem vínculo | Sim |
+| Todo PR que mexe no banco | Teste de isolamento entre academias e de profissionais desativados | Sim |
 | Todo PR | Busca de segredos no código | Sim |
 | Antes do piloto | Revisão OWASP ASVS e MASVS registrada | Sim, para o piloto |
 | Antes do lançamento | DAST, teste de invasão externo e SBOM | Sim, para o lançamento |

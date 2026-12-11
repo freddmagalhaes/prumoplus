@@ -83,7 +83,8 @@ O MVP tem 37 tabelas em 9 domínios. Todas têm `id` (UUID), `organizacao_id` (e
 | Tabela | O que guarda | Campos principais |
 | --- | --- | --- |
 | `aluno` | Cadastro do aluno | nome, nome social, data de nascimento, sexo usado nas equações (M, F ou não informado), identidade de gênero, contato, usuario |
-| `vinculo` | Quem atende o aluno | aluno, unidade, profissional, início, fim, situação |
+| `vinculo` | Unidade do aluno e, se houver, o profissional responsável (opcional; todos os profissionais da academia atendem) | aluno, unidade, profissional, início, fim, situação |
+| `acesso_do_aluno` | Períodos em que o aluno teve acesso ao app (base da cobrança por aluno ativado) | aluno, usuario, liberado em e por, revogado em e por |
 | `responsavel_legal` | Responsável por aluno menor | aluno, usuario, nome, parentesco, documento conferido (sim/não) |
 
 ### Consentimento e LGPD

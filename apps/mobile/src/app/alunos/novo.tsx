@@ -26,7 +26,6 @@ export default function NovoAluno() {
   const academia = useAcademiaDaEquipe();
   const { sessao } = useAcesso();
   const organizacaoId = academia?.organizacaoId;
-  const administra = academia?.administra ?? false;
   const eu = sessao?.user.id;
 
   const [form, setForm] = useState<FormularioDoAluno>(FORMULARIO_VAZIO);
@@ -38,24 +37,20 @@ export default function NovoAluno() {
   useEffect(() => {
     if (!organizacaoId) return;
     let ativo = true;
-    Promise.all([listarUnidades(organizacaoId), administra ? listarProfissionais(organizacaoId) : Promise.resolve([])])
+    // Quem não administra só enxerga o próprio cadastro de profissional (RLS).
+    Promise.all([listarUnidades(organizacaoId), listarProfissionais(organizacaoId)])
       .then(([listaDeUnidades, listaDeProfissionais]) => {
         if (!ativo) return;
         setUnidades(listaDeUnidades);
         setProfissionais(listaDeProfissionais);
-        // Com uma só opção (ou sendo a própria pessoa o profissional), já vem marcada.
-        const proprio = listaDeProfissionais.find((p) => p.usuarioId === eu);
-        setForm((f) => ({
-          ...f,
-          unidadeId: listaDeUnidades.length === 1 ? listaDeUnidades[0].id : f.unidadeId,
-          profissionalId: proprio?.id ?? (listaDeProfissionais.length === 1 ? listaDeProfissionais[0].id : f.profissionalId),
-        }));
+        // Com uma só unidade, ela já vem marcada; o responsável começa em "nenhum".
+        setForm((f) => ({ ...f, unidadeId: listaDeUnidades.length === 1 ? listaDeUnidades[0].id : f.unidadeId }));
       })
       .catch((e) => ativo && setErros([mensagemDeErro(e)]));
     return () => {
       ativo = false;
     };
-  }, [organizacaoId, administra, eu]);
+  }, [organizacaoId]);
 
   const mudar = (campo: keyof FormularioDoAluno) => (valor: string) => setForm((f) => ({ ...f, [campo]: valor }));
   const hoje = hojeLocal();
@@ -63,7 +58,7 @@ export default function NovoAluno() {
 
   async function salvar() {
     if (!organizacaoId) return;
-    const resultado = validarCadastro(form, hoje, { escolheProfissional: administra });
+    const resultado = validarCadastro(form, hoje);
     if (!resultado.valido) {
       setErros(resultado.erros.map((e) => t.erros[e]));
       return;
@@ -139,18 +134,16 @@ export default function NovoAluno() {
           onChange={mudar('unidadeId')}
         />
       )}
-      {administra ? (
-        profissionais.length === 0 ? (
-          <Aviso tipo="aviso">{t.semProfissionais}</Aviso>
-        ) : (
-          <Escolha<string>
-            rotulo={t.profissional}
-            opcoes={profissionais.map((p) => ({ valor: p.id, rotulo: p.nome }))}
-            valor={form.profissionalId}
-            onChange={mudar('profissionalId')}
-          />
-        )
-      ) : null}
+      <Escolha<string>
+        rotulo={t.profissional}
+        opcoes={[
+          { valor: '', rotulo: t.semResponsavel },
+          ...profissionais.map((p) => ({ valor: p.id, rotulo: p.usuarioId === eu ? `${p.nome} (${textos.admin.voce})` : p.nome })),
+        ]}
+        valor={form.profissionalId}
+        onChange={mudar('profissionalId')}
+      />
+      <Paragrafo secundario>{t.profissionalAjuda}</Paragrafo>
 
       {menor ? (
         <>

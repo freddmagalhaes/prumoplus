@@ -111,6 +111,7 @@ No MVP o app não processa pagamentos: registra e avisa. Quem paga o PrumoPlus �
 - Campos obrigatórios: nome, data de nascimento, sexo usado nas equações (feminino/masculino) e um contato.
 - Identidade de gênero e nome social são opcionais e separados. Quando houver nome social, ele aparece em todas as telas e no laudo.
 - A tela explica por que o sexo usado nas equações é pedido.
+- O profissional responsável é opcional: sem ele, todos os profissionais da academia atendem o aluno.
 - Aluno com menos de 6 anos não pode ser cadastrado.
 
 **M3-02 Sexo não informado ou pessoa trans.** Como profissional, quero escolher a equação para pessoas trans, ou seguir sem o sexo, para atender todos os alunos.

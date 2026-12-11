@@ -77,7 +77,7 @@ describe('telefone', () => {
 
 describe('validarCadastro', () => {
   it('normaliza um adulto válido', () => {
-    expect(validarCadastro(adulto, HOJE, { escolheProfissional: false })).toEqual({
+    expect(validarCadastro(adulto, HOJE)).toEqual({
       valido: true,
       dados: {
         nome: 'Maria da Silva',
@@ -96,33 +96,31 @@ describe('validarCadastro', () => {
   });
 
   it('guarda nome social e identidade de gênero separados', () => {
-    const r = validarCadastro({ ...adulto, nomeSocial: ' Mari ', identidadeGenero: ' mulher trans ' }, HOJE, {
-      escolheProfissional: false,
-    });
+    const r = validarCadastro({ ...adulto, nomeSocial: ' Mari ', identidadeGenero: ' mulher trans ' }, HOJE);
     expect(r).toMatchObject({ dados: { nome: 'Maria da Silva', nomeSocial: 'Mari', identidadeGenero: 'mulher trans' } });
   });
 
   it('exige nome, data, sexo das equações, contato e unidade', () => {
-    expect(validarCadastro(FORMULARIO_VAZIO, HOJE, { escolheProfissional: false })).toEqual({
+    expect(validarCadastro(FORMULARIO_VAZIO, HOJE)).toEqual({
       valido: false,
       erros: ['nomeObrigatorio', 'nascimentoInvalido', 'sexoObrigatorio', 'contatoObrigatorio', 'unidadeObrigatoria'],
     });
   });
 
   it('aceita só telefone como contato', () => {
-    const r = validarCadastro({ ...adulto, email: '', telefone: '(31) 99999-0000' }, HOJE, { escolheProfissional: false });
+    const r = validarCadastro({ ...adulto, email: '', telefone: '(31) 99999-0000' }, HOJE);
     expect(r).toMatchObject({ valido: true, dados: { email: null, telefone: '31999990000' } });
   });
 
   it('recusa e-mail e telefone fora do formato', () => {
-    expect(validarCadastro({ ...adulto, email: 'maria@', telefone: '123' }, HOJE, { escolheProfissional: false })).toEqual({
+    expect(validarCadastro({ ...adulto, email: 'maria@', telefone: '123' }, HOJE)).toEqual({
       valido: false,
       erros: ['emailInvalido', 'telefoneInvalido'],
     });
   });
 
   it('recusa data futura, anterior a 1900 e menor de 6 anos', () => {
-    const erros = (nascimento: string) => validarCadastro({ ...adulto, nascimento }, HOJE, { escolheProfissional: false });
+    const erros = (nascimento: string) => validarCadastro({ ...adulto, nascimento }, HOJE);
     expect(erros('12/12/2026')).toEqual({ valido: false, erros: ['nascimentoInvalido'] });
     expect(erros('01/01/1900')).toEqual({ valido: false, erros: ['nascimentoInvalido'] });
     expect(erros('12/12/2020')).toEqual({ valido: false, erros: ['menorDeSeis', 'responsavelObrigatorio'] });
@@ -131,30 +129,23 @@ describe('validarCadastro', () => {
 
   it('menor de 18 anos precisa de responsável legal com parentesco', () => {
     const menor = { ...adulto, nascimento: '12/12/2008' };
-    expect(validarCadastro({ ...menor, responsavelNome: 'João' }, HOJE, { escolheProfissional: false })).toEqual({
+    expect(validarCadastro({ ...menor, responsavelNome: 'João' }, HOJE)).toEqual({
       valido: false,
       erros: ['responsavelObrigatorio'],
     });
     expect(
-      validarCadastro({ ...menor, responsavelNome: ' João ', responsavelParentesco: ' pai ' }, HOJE, { escolheProfissional: false }),
+      validarCadastro({ ...menor, responsavelNome: ' João ', responsavelParentesco: ' pai ' }, HOJE),
     ).toMatchObject({ valido: true, dados: { responsavelNome: 'João', responsavelParentesco: 'pai' } });
   });
 
   it('adulto não leva responsável, mesmo se preenchido antes', () => {
-    const r = validarCadastro({ ...adulto, responsavelNome: 'João', responsavelParentesco: 'pai' }, HOJE, {
-      escolheProfissional: false,
-    });
+    const r = validarCadastro({ ...adulto, responsavelNome: 'João', responsavelParentesco: 'pai' }, HOJE);
     expect(r).toMatchObject({ dados: { responsavelNome: null, responsavelParentesco: null } });
   });
 
-  it('quem administra sem ser profissional escolhe o profissional', () => {
-    expect(validarCadastro(adulto, HOJE, { escolheProfissional: true })).toEqual({
-      valido: false,
-      erros: ['profissionalObrigatorio'],
-    });
-    expect(validarCadastro({ ...adulto, profissionalId: PROF }, HOJE, { escolheProfissional: true })).toMatchObject({
-      dados: { profissionalId: PROF },
-    });
+  it('profissional responsável é opcional', () => {
+    expect(validarCadastro(adulto, HOJE)).toMatchObject({ valido: true, dados: { profissionalId: null } });
+    expect(validarCadastro({ ...adulto, profissionalId: PROF }, HOJE)).toMatchObject({ dados: { profissionalId: PROF } });
   });
 });
 
