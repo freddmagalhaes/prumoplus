@@ -55,8 +55,8 @@ insert into public.papel_usuario (organizacao_id, usuario_id, papel) values
   ('08000000-0000-0000-0000-000000000000', '80000000-0000-0000-0000-000000000003', 'aluno');
 insert into public.profissional (id, organizacao_id, usuario_id, cref_numero, cref_regiao) values
   ('28000000-0000-0000-0000-000000000001', '08000000-0000-0000-0000-000000000000', '80000000-0000-0000-0000-000000000002', '000005', 'G-XX');
-insert into public.aluno (id, organizacao_id, usuario_id, nome, data_nascimento) values
-  ('38000000-0000-0000-0000-000000000001', '08000000-0000-0000-0000-000000000000', '80000000-0000-0000-0000-000000000003', 'Aluno H', '1990-01-01');
+insert into public.aluno (id, organizacao_id, usuario_id, nome, data_nascimento, telefone) values
+  ('38000000-0000-0000-0000-000000000001', '08000000-0000-0000-0000-000000000000', '80000000-0000-0000-0000-000000000003', 'Aluno H', '1990-01-01', '0000-0000');
 insert into public.vinculo (organizacao_id, aluno_id, unidade_id, profissional_id) values
   ('08000000-0000-0000-0000-000000000000', '38000000-0000-0000-0000-000000000001',
    '18000000-0000-0000-0000-000000000000', '28000000-0000-0000-0000-000000000001');

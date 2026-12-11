@@ -59,8 +59,8 @@ insert into public.papel_usuario (organizacao_id, usuario_id, papel) values
   ('06000000-0000-0000-0000-000000000000', '60000000-0000-0000-0000-000000000003', 'aluno');
 insert into public.profissional (id, organizacao_id, usuario_id, cref_numero, cref_regiao) values
   ('26000000-0000-0000-0000-000000000001', '06000000-0000-0000-0000-000000000000', '60000000-0000-0000-0000-000000000002', '000000', 'G-XX');
-insert into public.aluno (id, organizacao_id, usuario_id, nome, data_nascimento) values
-  ('36000000-0000-0000-0000-000000000001', '06000000-0000-0000-0000-000000000000', '60000000-0000-0000-0000-000000000003', 'Aluno 2FA', '1990-01-01');
+insert into public.aluno (id, organizacao_id, usuario_id, nome, data_nascimento, telefone) values
+  ('36000000-0000-0000-0000-000000000001', '06000000-0000-0000-0000-000000000000', '60000000-0000-0000-0000-000000000003', 'Aluno 2FA', '1990-01-01', '0000-0000');
 insert into public.vinculo (organizacao_id, aluno_id, unidade_id, profissional_id) values
   ('06000000-0000-0000-0000-000000000000', '36000000-0000-0000-0000-000000000001', '16000000-0000-0000-0000-000000000000', '26000000-0000-0000-0000-000000000001');
 
@@ -73,8 +73,8 @@ begin
   assert (select count(*) from public.papel_usuario) = 1, 'admin em aal1 vê os próprios papéis para saber que precisa do TOTP';
   assert (select count(*) from public.usuario) = 1, 'admin em aal1 vê só o próprio usuário';
   begin
-    insert into public.aluno (organizacao_id, nome, data_nascimento)
-    values ('06000000-0000-0000-0000-000000000000', 'Sem TOTP', '2000-01-01');
+    insert into public.aluno (organizacao_id, nome, data_nascimento, telefone)
+    values ('06000000-0000-0000-0000-000000000000', 'Sem TOTP', '2000-01-01', '0000-0000');
     raise exception 'admin em aal1 não pode cadastrar aluno';
   exception when insufficient_privilege then null;
   end;

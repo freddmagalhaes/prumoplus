@@ -52,10 +52,10 @@ insert into public.profissional (id, organizacao_id, usuario_id, cref_numero, cr
   ('2a000000-0000-0000-0000-000000000002', '0a000000-0000-0000-0000-000000000000', 'a0000000-0000-0000-0000-000000000003', '000001', 'G-XX');
 
 -- Alunos: dois na academia A (um vinculado ao profissional 1) e um na B
-insert into public.aluno (id, organizacao_id, usuario_id, nome, data_nascimento) values
-  ('3a000000-0000-0000-0000-000000000001', '0a000000-0000-0000-0000-000000000000', 'a0000000-0000-0000-0000-000000000004', 'Aluno A1', '1990-01-01'),
-  ('3a000000-0000-0000-0000-000000000002', '0a000000-0000-0000-0000-000000000000', null, 'Aluno A2', '1985-06-15'),
-  ('3b000000-0000-0000-0000-000000000001', '0b000000-0000-0000-0000-000000000000', null, 'Aluno B1', '1992-03-10');
+insert into public.aluno (id, organizacao_id, usuario_id, nome, data_nascimento, telefone) values
+  ('3a000000-0000-0000-0000-000000000001', '0a000000-0000-0000-0000-000000000000', 'a0000000-0000-0000-0000-000000000004', 'Aluno A1', '1990-01-01', '0000-0000'),
+  ('3a000000-0000-0000-0000-000000000002', '0a000000-0000-0000-0000-000000000000', null, 'Aluno A2', '1985-06-15', '0000-0000'),
+  ('3b000000-0000-0000-0000-000000000001', '0b000000-0000-0000-0000-000000000000', null, 'Aluno B1', '1992-03-10', '0000-0000');
 insert into public.vinculo (organizacao_id, aluno_id, unidade_id, profissional_id) values
   ('0a000000-0000-0000-0000-000000000000', '3a000000-0000-0000-0000-000000000001', '1a000000-0000-0000-0000-000000000000', '2a000000-0000-0000-0000-000000000001');
 
@@ -76,8 +76,8 @@ select pg_temp.entrar('a0000000-0000-0000-0000-000000000001');
 do $$
 begin
   begin
-    insert into public.aluno (organizacao_id, nome, data_nascimento)
-    values ('0b000000-0000-0000-0000-000000000000', 'Intruso', '2000-01-01');
+    insert into public.aluno (organizacao_id, nome, data_nascimento, telefone)
+    values ('0b000000-0000-0000-0000-000000000000', 'Intruso', '2000-01-01', '0000-0000');
     raise exception 'FALHOU: admin A cadastrou aluno na B';
   exception when insufficient_privilege then null;
   end;
@@ -104,8 +104,8 @@ select pg_temp.sair();
 
 -- 4. Profissional 2 cadastra um aluno e o vínculo consigo; passa a vê-lo
 select pg_temp.entrar('a0000000-0000-0000-0000-000000000003');
-insert into public.aluno (id, organizacao_id, nome, data_nascimento)
-values ('3a000000-0000-0000-0000-000000000003', '0a000000-0000-0000-0000-000000000000', 'Aluno A3', '1999-09-09');
+insert into public.aluno (id, organizacao_id, nome, data_nascimento, telefone)
+values ('3a000000-0000-0000-0000-000000000003', '0a000000-0000-0000-0000-000000000000', 'Aluno A3', '1999-09-09', '0000-0000');
 insert into public.vinculo (organizacao_id, aluno_id, unidade_id, profissional_id)
 values ('0a000000-0000-0000-0000-000000000000', '3a000000-0000-0000-0000-000000000003',
         '1a000000-0000-0000-0000-000000000000', '2a000000-0000-0000-0000-000000000002');

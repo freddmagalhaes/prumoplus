@@ -93,8 +93,8 @@ $$;
 select pg_temp.sair();
 
 -- 4. Com aluno de vínculo ativo, o administrador não desativa o profissional
-insert into public.aluno (id, organizacao_id, nome, data_nascimento) values
-  ('49000000-0000-0000-0000-000000000001', '09000000-0000-0000-0000-00000000000a', 'Aluno Fictício', '1990-01-01');
+insert into public.aluno (id, organizacao_id, nome, data_nascimento, telefone) values
+  ('49000000-0000-0000-0000-000000000001', '09000000-0000-0000-0000-00000000000a', 'Aluno Fictício', '1990-01-01', '0000-0000');
 insert into public.vinculo (id, organizacao_id, aluno_id, unidade_id, profissional_id) values
   ('59000000-0000-0000-0000-000000000001', '09000000-0000-0000-0000-00000000000a',
    '49000000-0000-0000-0000-000000000001', '19000000-0000-0000-0000-00000000000a',

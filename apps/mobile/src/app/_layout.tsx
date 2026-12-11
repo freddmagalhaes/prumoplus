@@ -18,6 +18,7 @@ function Rotas() {
         <Stack.Screen name="index" />
         <Stack.Screen name="sincronizacao" />
         <Stack.Screen name="admin" />
+        <Stack.Screen name="alunos" />
       </Stack.Protected>
       <Stack.Protected guard={etapa === 'entrar'} redirectTo={destino}>
         <Stack.Screen name="entrar" />
