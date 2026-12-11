@@ -58,7 +58,7 @@ begin
 end;
 $$;
 
--- 2. O profissional cadastra o aluno, que fica vinculado a ele e visível para ele
+-- 2. O profissional cadastra o aluno sem profissional responsável (opcional desde 11/12/2026)
 select pg_temp.entrar('95000000-0000-0000-0000-000000000002');
 create temp table ids (nome text primary key, id uuid);
 grant all on ids to authenticated;
@@ -73,19 +73,25 @@ begin
   assert found, 'o profissional vê o aluno que cadastrou';
   assert a.nome = 'Aluno Adulto' and a.email = 'aluno1@exemplo.test' and a.nome_social = 'Ana',
     'nome sem espaços, e-mail em minúsculas, nome social guardado';
-  assert (select profissional_id from public.vinculo where aluno_id = a.id and situacao = 'ativo')
-    = '29500000-0000-0000-0000-000000000002', 'vínculo com o próprio profissional';
+  assert (select profissional_id from public.vinculo where aluno_id = a.id and situacao = 'ativo') is null,
+    'vínculo com a unidade, sem profissional responsável';
 end;
 $$;
 
--- 3. O profissional não vincula o aluno a outro profissional
+-- 3. O profissional pode indicar outro profissional da academia como responsável,
+-- mas não um de outra academia
+insert into ids values ('com_resp', public.cadastrar_aluno('09500000-0000-0000-0000-00000000000a',
+  '19500000-0000-0000-0000-00000000000a', 'Com responsável', '1990-01-01', 'M', p_telefone => '0000-0000',
+  p_profissional => '29500000-0000-0000-0000-000000000003'));
 do $$
 begin
+  assert (select profissional_id from public.vinculo where aluno_id = (select id from ids where nome = 'com_resp'))
+    = '29500000-0000-0000-0000-000000000003', 'responsável indicado gravado';
   begin
     perform public.cadastrar_aluno('09500000-0000-0000-0000-00000000000a', '19500000-0000-0000-0000-00000000000a',
-      'Outro', '1990-01-01', 'M', p_telefone => '0000-0000', p_profissional => '29500000-0000-0000-0000-000000000003');
-    raise exception 'FALHOU: profissional vinculou aluno a outro profissional';
-  exception when insufficient_privilege then null;
+      'Outro', '1990-01-01', 'M', p_telefone => '0000-0000', p_profissional => '29500000-0000-0000-0000-000000000006');
+    raise exception 'FALHOU: responsável de outra academia';
+  exception when check_violation then null;
   end;
 end;
 $$;
@@ -128,18 +134,10 @@ end;
 $$;
 select pg_temp.sair();
 
--- 6. Administrador sem cadastro de profissional precisa escolher o profissional
+-- 6. Administrador sem cadastro de profissional cadastra com ou sem responsável
 select pg_temp.entrar('95000000-0000-0000-0000-000000000001');
-do $$
-begin
-  begin
-    perform public.cadastrar_aluno('09500000-0000-0000-0000-00000000000a', '19500000-0000-0000-0000-00000000000a',
-      'Sem profissional', '1990-01-01', 'M', p_telefone => '0000-0000');
-    raise exception 'FALHOU: aluno sem profissional';
-  exception when sqlstate 'PP002' then null;
-  end;
-end;
-$$;
+select public.cadastrar_aluno('09500000-0000-0000-0000-00000000000a', '19500000-0000-0000-0000-00000000000a',
+  'Sem profissional', '1990-01-01', 'M', p_telefone => '0000-0000');
 insert into ids values ('do_prof2', public.cadastrar_aluno(
   '09500000-0000-0000-0000-00000000000a', '19500000-0000-0000-0000-00000000000a',
   'Aluno do Prof 2', '1985-01-01', 'M', p_email => 'aluno2@exemplo.test',
@@ -159,20 +157,20 @@ end;
 $$;
 select pg_temp.sair();
 
--- 8. Profissional que não atende o aluno não libera
-select pg_temp.entrar('95000000-0000-0000-0000-000000000003');
+-- 8. Profissional de outra academia não libera
+select pg_temp.entrar('95000000-0000-0000-0000-000000000006');
 do $$
 begin
   begin
     perform public.liberar_acesso_do_aluno((select id from ids where nome = 'adulto'), '95000000-0000-0000-0000-000000000004');
-    raise exception 'FALHOU: liberação por quem não atende';
+    raise exception 'FALHOU: liberação por profissional de outra academia';
   exception when insufficient_privilege then null;
   end;
 end;
 $$;
 select pg_temp.sair();
 
--- 9. O profissional que atende libera o adulto; repetir não duplica
+-- 9. Um profissional da academia libera o adulto; repetir não duplica
 select pg_temp.entrar('95000000-0000-0000-0000-000000000002');
 select public.liberar_acesso_do_aluno((select id from ids where nome = 'adulto'), '95000000-0000-0000-0000-000000000004');
 select public.liberar_acesso_do_aluno((select id from ids where nome = 'adulto'), '95000000-0000-0000-0000-000000000004');

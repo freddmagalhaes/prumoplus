@@ -85,51 +85,51 @@ end;
 $$;
 select pg_temp.sair();
 
--- 3. Profissional 1 vê só o aluno vinculado; profissional 2, nenhum
+-- 3. Os profissionais da academia A veem todos os alunos da A (decisão de
+-- 11/12/2026: o profissional responsável é opcional) e nenhum da B
 select pg_temp.entrar('a0000000-0000-0000-0000-000000000002');
 do $$
 begin
-  assert (select count(*) from public.aluno) = 1, 'profissional 1 deveria ver 1 aluno';
-  assert (select id from public.aluno) = '3a000000-0000-0000-0000-000000000001', 'aluno errado';
+  assert (select count(*) from public.aluno) = 2, 'profissional 1 deveria ver os 2 alunos da A';
+  assert not exists (select 1 from public.aluno where organizacao_id = '0b000000-0000-0000-0000-000000000000'),
+    'profissional da A não pode ver aluno da B';
 end;
 $$;
 select pg_temp.sair();
 select pg_temp.entrar('a0000000-0000-0000-0000-000000000003');
 do $$
 begin
-  assert (select count(*) from public.aluno) = 0, 'profissional 2 não deveria ver aluno sem vínculo';
+  assert (select count(*) from public.aluno) = 2, 'profissional 2 também vê os alunos da A, mesmo sem ser o responsável';
 end;
 $$;
 select pg_temp.sair();
 
--- 4. Profissional 2 cadastra um aluno e o vínculo consigo; passa a vê-lo
+-- 4. Profissional 2 cadastra um aluno sem profissional responsável; todos da A o veem
 select pg_temp.entrar('a0000000-0000-0000-0000-000000000003');
 insert into public.aluno (id, organizacao_id, nome, data_nascimento, telefone)
 values ('3a000000-0000-0000-0000-000000000003', '0a000000-0000-0000-0000-000000000000', 'Aluno A3', '1999-09-09', '0000-0000');
 insert into public.vinculo (organizacao_id, aluno_id, unidade_id, profissional_id)
 values ('0a000000-0000-0000-0000-000000000000', '3a000000-0000-0000-0000-000000000003',
-        '1a000000-0000-0000-0000-000000000000', '2a000000-0000-0000-0000-000000000002');
+        '1a000000-0000-0000-0000-000000000000', null);
 do $$
 begin
-  assert (select count(*) from public.aluno) = 1, 'profissional 2 deveria ver o aluno que cadastrou';
+  assert (select count(*) from public.aluno) = 3, 'profissional 2 deveria ver o aluno que cadastrou';
 end;
 $$;
 select pg_temp.sair();
 
--- 5. Profissional não cria vínculo em nome de outro profissional
+-- 5. Com o papel de profissional desativado, não vê mais nenhum aluno
+update public.papel_usuario set ativo = false
+where usuario_id = 'a0000000-0000-0000-0000-000000000003' and papel = 'profissional';
 select pg_temp.entrar('a0000000-0000-0000-0000-000000000003');
 do $$
 begin
-  begin
-    insert into public.vinculo (organizacao_id, aluno_id, unidade_id, profissional_id)
-    values ('0a000000-0000-0000-0000-000000000000', '3a000000-0000-0000-0000-000000000002',
-            '1a000000-0000-0000-0000-000000000000', '2a000000-0000-0000-0000-000000000001');
-    raise exception 'FALHOU: vínculo em nome de outro profissional';
-  exception when insufficient_privilege then null;
-  end;
+  assert (select count(*) from public.aluno) = 0, 'profissional desativado não deveria ver alunos';
 end;
 $$;
 select pg_temp.sair();
+update public.papel_usuario set ativo = true
+where usuario_id = 'a0000000-0000-0000-0000-000000000003' and papel = 'profissional';
 
 -- 6. O aluno vê só o próprio cadastro e não edita
 select pg_temp.entrar('a0000000-0000-0000-0000-000000000004');

@@ -23,7 +23,6 @@ const MENSAGENS: Record<string, keyof typeof textos.erros> = {
   '23502': 'dadoInvalido',
   '22001': 'dadoInvalido',
   PP001: 'profissionalComAlunos',
-  PP002: 'semProfissional',
   PP003: 'menorSemResponsavel',
 };
 

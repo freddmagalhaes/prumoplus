@@ -20,7 +20,7 @@ function linhasDoCadastro(a: Aluno, hoje: string): string[] {
   linhas.push(t.telefoneRotulo.replace('{telefone}', a.telefone ?? nao));
   linhas.push(t.emailRotulo.replace('{email}', a.email ?? nao));
   linhas.push(t.unidadeRotulo.replace('{unidade}', a.unidade ?? nao));
-  linhas.push(t.profissionalRotulo.replace('{profissional}', a.profissional ?? nao));
+  linhas.push(t.profissionalRotulo.replace('{profissional}', a.temResponsavel ? (a.profissional ?? nao) : t.semProfissionalResponsavel));
   if (a.responsavel) {
     linhas.push(t.responsavelRotulo.replace('{nome}', a.responsavel.nome).replace('{parentesco}', a.responsavel.parentesco));
   }
