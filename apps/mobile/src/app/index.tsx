@@ -35,6 +35,7 @@ export default function Inicio() {
       {nivelAtual === 'aal2' ? <Aviso tipo="sucesso">{t.segundoFatorAtivo}</Aviso> : null}
       {academiaDaEquipe ? <Botao titulo={textos.alunos.abrir} onPress={() => router.push('/alunos')} /> : null}
       {academiaAdministrada ? <Botao titulo={textos.admin.abrir} onPress={() => router.push('/admin')} /> : null}
+      <Botao titulo={textos.aparelhos.abrir} variante="secundario" onPress={() => router.push('/conta/aparelhos')} />
       <Paragrafo>{textos.tema.titulo}</Paragrafo>
       <Alternador<EscolhaDeTema>
         opcoes={[

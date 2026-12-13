@@ -76,7 +76,7 @@ O MVP tem 37 tabelas em 9 domínios. Todas têm `id` (UUID), `organizacao_id` (e
 | `usuario` | Perfil ligado à conta do Supabase Auth | nome, e-mail, MFA obrigatório (sim/não) |
 | `papel_usuario` | Papel de um usuário numa organização | usuario, papel (administrador, profissional, autônomo, aluno, responsável), unidade, ativo |
 | `profissional` | Dados profissionais | usuario, CREF número, CREF região |
-| `dispositivo` | Aparelhos com sessão ativa | usuario, nome, plataforma, último acesso, revogado em |
+| `dispositivo` | Aparelhos com sessão ativa (uma linha por sessão do Supabase Auth) | usuario, sessão, nome, plataforma, último acesso, revogado em |
 
 ### Pessoas e vínculos
 

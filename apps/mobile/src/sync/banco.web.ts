@@ -16,6 +16,8 @@ export async function conectar(): Promise<void> {}
 
 export async function desconectarEApagar(): Promise<void> {}
 
+export async function apagarDadosLocais(): Promise<void> {}
+
 export function bancoAberto(): PowerSyncDatabase | null {
   return null;
 }

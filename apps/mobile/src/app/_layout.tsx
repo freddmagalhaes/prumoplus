@@ -2,6 +2,8 @@ import { DarkTheme, DefaultTheme, ThemeProvider, Stack, type Href } from 'expo-r
 
 import { rotaDaEtapa } from '@/auth/etapa';
 import { ProvedorDeAcesso, useAcesso } from '@/auth/ProvedorDeAcesso';
+import { ControleDeAparelho } from '@/sessao/ControleDeAparelho';
+import { ProvedorDeBloqueio } from '@/sessao/ProvedorDeBloqueio';
 import { ProvedorDeSincronizacao } from '@/sync/ProvedorDeSincronizacao';
 import { ProvedorDeTema, useTema } from '@/tema/ProvedorDeTema';
 
@@ -19,6 +21,7 @@ function Rotas() {
         <Stack.Screen name="sincronizacao" />
         <Stack.Screen name="admin" />
         <Stack.Screen name="alunos" />
+        <Stack.Screen name="conta/aparelhos" />
       </Stack.Protected>
       <Stack.Protected guard={etapa === 'entrar'} redirectTo={destino}>
         <Stack.Screen name="entrar" />
@@ -51,9 +54,12 @@ export default function RootLayout() {
     <ProvedorDeTema>
       <ComTema>
         <ProvedorDeAcesso>
-          <ProvedorDeSincronizacao>
-            <Rotas />
-          </ProvedorDeSincronizacao>
+          <ControleDeAparelho />
+          <ProvedorDeBloqueio>
+            <ProvedorDeSincronizacao>
+              <Rotas />
+            </ProvedorDeSincronizacao>
+          </ProvedorDeBloqueio>
         </ProvedorDeAcesso>
       </ComTema>
     </ProvedorDeTema>
